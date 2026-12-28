@@ -1,0 +1,8 @@
+<Sprite filename="mods/extraction/files/base_lantern_flame.png" offset_x="0" offset_y="0" default_animation="a" >
+ <RectAnimation name="a" pos_x="0" pos_y="0" frame_count="4" frame_width="7" frame_height="8" frame_wait="0.11" frames_per_row="4" loop="1" >
+ </RectAnimation>
+ <RectAnimation name="b" pos_x="0" pos_y="8" frame_count="4" frame_width="7" frame_height="8" frame_wait="0.13" frames_per_row="4" loop="1" >
+ </RectAnimation>
+ <RectAnimation name="c" pos_x="0" pos_y="16" frame_count="4" frame_width="7" frame_height="8" frame_wait="0.095" frames_per_row="4" loop="1" >
+ </RectAnimation>
+</Sprite>

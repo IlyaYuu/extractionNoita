@@ -1,0 +1,1 @@
+<Entity tags="ex_raid_prop"><SpriteComponent image_file="mods/extraction/files/meteor.png" offset_x="10" offset_y="11" z_index="1" ></SpriteComponent><LightComponent radius="200" r="255" g="130" b="50" ></LightComponent></Entity>

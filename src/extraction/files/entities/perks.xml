@@ -1,0 +1,8 @@
+<Entity tags="ex_base,ex_base_v2">
+	<SpriteComponent image_file="mods/extraction/files/st_perks.png" offset_x="15" offset_y="36" z_index="1.2" ></SpriteComponent>
+	<SpriteComponent image_file="mods/extraction/files/st_perk_orb.png" offset_x="8" offset_y="40" z_index="1.1" ></SpriteComponent>
+	<LightComponent radius="120" r="190" g="110" b="255" offset_y="-30" fade_out_time="1" ></LightComponent>
+	<SpriteOffsetAnimatorComponent sprite_id="1" x_amount="0" x_phase="0" x_phase_offset="0" x_speed="0" y_amount="2" y_speed="2" ></SpriteOffsetAnimatorComponent>
+	<InteractableComponent radius="20" name="perks" ui_text="[E] Перки" ></InteractableComponent>
+	<LuaComponent script_interacting="mods/extraction/files/interact.lua" execute_every_n_frame="-1" ></LuaComponent>
+</Entity>

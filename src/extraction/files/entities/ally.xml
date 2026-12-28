@@ -1,0 +1,4 @@
+<Entity tags="ex_ally">
+	<InheritTransformComponent><Transform position.x="-5" position.y="-7" ></Transform></InheritTransformComponent>
+	<SpriteComponent image_file="data/enemies_gfx/miner.xml" rect_animation="stand" z_index="1" ></SpriteComponent>
+</Entity>

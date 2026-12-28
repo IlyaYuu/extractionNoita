@@ -1,0 +1,10 @@
+<Sprite filename="mods/extraction/files/hide_mouse.png" offset_x="0" offset_y="0" default_animation="wait" >
+ <RectAnimation name="wait" pos_x="0" pos_y="0" frame_count="1" frame_width="16" frame_height="10" frame_wait="4.5" frames_per_row="1" loop="0" next_animation="peek" >
+ </RectAnimation>
+ <RectAnimation name="peek" pos_x="16" pos_y="0" frame_count="1" frame_width="16" frame_height="10" frame_wait="1.2" frames_per_row="1" loop="0" next_animation="sniff" >
+ </RectAnimation>
+ <RectAnimation name="sniff" pos_x="32" pos_y="0" frame_count="2" frame_width="16" frame_height="10" frame_wait="0.45" frames_per_row="2" loop="0" next_animation="hide" >
+ </RectAnimation>
+ <RectAnimation name="hide" pos_x="16" pos_y="0" frame_count="1" frame_width="16" frame_height="10" frame_wait="0.6" frames_per_row="1" loop="0" next_animation="wait" >
+ </RectAnimation>
+</Sprite>

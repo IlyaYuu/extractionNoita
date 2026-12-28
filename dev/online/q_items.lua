@@ -1,0 +1,41 @@
+-- QA: брошенный посох и заклинание: напарник видит, не рассыпаются при смене ведущего, подбираются, не удваиваются
+TT.god = true
+setup( 1000 )
+local function near( tag, x, y, r ) local l = {}; for _, e in ipairs( EntityGetInRadiusWithTag( x, y, r or 250, tag ) or {} ) do if EntityGetRootEntity( e ) == e and EntityGetFirstComponentIncludingDisabled( e, "ItemComponent" ) then l[#l+1] = e end end; return l end
+local function describe( l ) local r = {}; for _, e in ipairs( l ) do local it = EX.read_item( e ); r[#r+1] = ( it and it.kind or "?" ) .. ":" .. ( it and ( it.id or it.item and it.gun.deck_capacity .. "сл" .. #it.cards .. "з мана" .. math.floor( it.ab.mana_max ) ) or "?" ) .. ( EX.net_own( e ) and " мой" or " чужой" ) .. ( EntityHasTag( e, "ex_seen" ) and " seen" or " БЕЗ-МЕТКИ" ) end; return #l .. " [" .. table.concat( r, "; " ) .. "]" end
+local function report( t ) local x, y = TT.sp.x, TT.sp.y; TT.w, TT.k = near( "wand", x, y ), near( "card_action", x, y ); log( t .. ": посохи " .. describe( TT.w ) .. " карты " .. describe( TT.k ) ) end
+add( 60, function( p ) EX.give( p, EX.new_card( "BOMB" ) ); EX.give( p, EX.new_card( "LASER" ) ); local c = EX.carried( p ); log( "при мне посохов " .. #c.wands .. " карт " .. #c.cards ) end )
+sync( "go" )
+on( "C", 30, function( p ) EX.launch( p, 1 ) end )
+add( 60, function() if ROLE == "H" then EX.net_answer( true ) end end )
+until_( "в вылазке", 900, function() return EX.state() == "raid" end )
+add( 60, function( p ) TT.sp = EX.net.plan.start; TT.pos = { TT.sp.x + ( ROLE == "H" and 70 or -70 ), TT.sp.y - 14 }; for _, e in ipairs( EntityGetInRadiusWithTag( TT.sp.x, TT.sp.y, 600, "enemy" ) or {} ) do EntityKill( e ) end end )
+add( 60, function() report( "до броска" ); TT.w0, TT.k0 = #TT.w, #TT.k end )
+sync( "drop" )
+on( "C", 5, function( p ) GameDropAllItems( p ); EX.refresh( p ); log( "бросил всё" ) end )
+add( 60, function() report( "1 с" ) end )
+add( 180, function() report( "4 с" ); check( "посохи лежат у обоих", #TT.w == TT.w0 + 2, #TT.w ); say( "w", #TT.w ); say( "k", #TT.k ); shot( "dropped" ) end )
+sync( "see" )
+-- бросивший уходит далеко: вещи переходят к хосту
+on( "C", 5, function() local s = site( "exit" ); TT.pos = { s.x, s.y - 14 } end )
+add( 480, function() if ROLE == "H" then report( "владелец ушёл" ); check( "посохи целы после смены ведущего", #TT.w == TT.w0 + 2, #TT.w ) end end )
+sync( "left" )
+on( "H", 5, function( p ) for _, e in ipairs( TT.w ) do GamePickUpInventoryItem( p, e, false ) end; for _, e in ipairs( TT.k ) do GamePickUpInventoryItem( p, e, false ) end; EX.refresh( p ) end )
+add( 90, function( p ) local c = EX.carried( p ); log( "при мне посохов " .. #c.wands .. " карт " .. #c.cards ); if ROLE == "H" then report( "после подбора" ); check( "хост поднял чужие посохи", #c.wands == 4, #c.wands ) end end )
+sync( "took" )
+on( "C", 5, function() TT.pos = { TT.sp.x - 70, TT.sp.y - 14 } end )
+add( 300, function( p ) if ROLE == "C" then report( "клиент вернулся" ); check( "на полу посохов не осталось (не удвоились)", #TT.w == TT.w0, #TT.w ) end; shot( "back" ) end )
+sync( "home" )
+add( 5, function( p ) TT.pos = nil; EX.extract( p ) end )
+until_( "дома", 600, function() return EX.state() == "base" end )
+-- база: хост бросает посохи, вещь должна оказаться ровно в одном сундуке
+add( 90, function( p ) EX.clear_report(); EX.S( "PANEL", "" ); EX.profile().stash = {}; if ROLE == "H" then GameDropAllItems( p ); EX.refresh( p ) end end )
+add( 200, function( p ) local B = EX.BASE; TT.sp = { x = EX.BASE.x, y = EX.BASE.y }; report( "пол базы" ); shot( "basefloor" ) end )
+sync( "go2" )
+on( "C", 30, function( p ) EX.launch( p, 1 ) end )
+add( 60, function() if ROLE == "H" then EX.net_answer( true ) end end )
+until_( "в вылазке 2", 900, function() return EX.state() == "raid" end )
+add( 30, function() local n, k = 0, 0; for _, it in ipairs( EX.profile().stash ) do if it.kind == "wand" then n = n + 1 elseif it.kind == "card" then k = k + 1 end end; say( "st", n ); say( "stk", k ); TT.n, TT.kk = n, k end )
+sync( "st" )
+add( 5, function() check( "посохи с пола попали ровно в один сундук", TT.n + tonumber( heard( "st" ) ) == 4, TT.n .. " и " .. heard( "st" ) .. "; карт " .. TT.kk .. " и " .. heard( "stk" ) ) end )
+finish()

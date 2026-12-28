@@ -1,0 +1,8 @@
+<Sprite filename="mods/extraction/files/base_candle_flames.png" offset_x="0" offset_y="0" default_animation="c1" >
+ <RectAnimation name="c1" pos_x="0" pos_y="0" frame_count="4" frame_width="10" frame_height="9" frame_wait="0.12" frames_per_row="4" loop="1" >
+ </RectAnimation>
+ <RectAnimation name="c2" pos_x="0" pos_y="9" frame_count="4" frame_width="10" frame_height="9" frame_wait="0.14" frames_per_row="4" loop="1" >
+ </RectAnimation>
+ <RectAnimation name="c3" pos_x="0" pos_y="18" frame_count="4" frame_width="10" frame_height="9" frame_wait="0.105" frames_per_row="4" loop="1" >
+ </RectAnimation>
+</Sprite>

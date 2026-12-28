@@ -1,0 +1,4 @@
+<Entity tags="ex_key">
+	<SpriteComponent image_file="data/items_gfx/key.png" offset_x="8" offset_y="8" z_index="-1" emissive="1" ></SpriteComponent>
+	<LightComponent radius="70" r="255" g="220" b="90" fade_out_time="1" ></LightComponent>
+</Entity>

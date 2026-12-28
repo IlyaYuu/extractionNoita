@@ -1,0 +1,6 @@
+<Entity tags="ex_raid_prop">
+	<SpriteComponent image_file="data/buildings_gfx/chest_dark.png" offset_x="9" offset_y="13" special_scale_x="1.5" special_scale_y="1.5" has_special_scale="1" z_index="1" ></SpriteComponent>
+	<LightComponent radius="160" r="180" g="120" b="255" fade_out_time="1" ></LightComponent>
+	<InteractableComponent radius="26" name="locked" ui_text="[E] Запертый тайник: открыть ключом" ></InteractableComponent>
+	<LuaComponent script_interacting="mods/extraction/files/raid_interact.lua" execute_every_n_frame="-1" ></LuaComponent>
+</Entity>

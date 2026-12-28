@@ -1,0 +1,6 @@
+<MagicNumbers
+  BIOME_MAP="mods/extraction/files/biome_map.lua"
+  DESIGN_PLAYER_START_POS_X="256"
+  DESIGN_PLAYER_START_POS_Y="3380"
+  >
+</MagicNumbers>

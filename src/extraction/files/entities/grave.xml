@@ -1,0 +1,1 @@
+<Entity tags="ex_raid_prop"><SpriteComponent image_file="mods/extraction/files/grave.png" offset_x="7" offset_y="14" z_index="1" ></SpriteComponent><LightComponent radius="130" r="140" g="170" b="255" ></LightComponent></Entity>

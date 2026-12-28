@@ -1,0 +1,12 @@
+-- QA: два приглашения в один момент (net.call = nil: чужое приглашение ещё в пути, как при обычной задержке сети)
+TT.god = true
+setup( 1000 )
+add( 60, function() end )
+sync( "s1" )
+add( 5, function( p ) TT.f = GameGetFrameNum(); EX.net.call = nil; local ok, e = EX.launch( p, ROLE == "H" and 1 or 2 ); log( "зову " .. tostring( ok ) .. " " .. tostring( e ) ) end )
+add( 60, function() log( "сбор: чей " .. tostring( EX.net.call and EX.net.call.by ) .. " я " .. EX.net.me .. " зона " .. tostring( EX.net.call and EX.net.call.index ) ); shot( "both" ); EX.net_answer( true ) end )
+until_( "ушли в вылазку", 1800, function() return EX.state() == "raid" end )
+add( 60, function( p ) log( "ждали " .. GameGetFrameNum() - TT.f .. " кадров; " .. EX.state() .. " зона " .. EX.N( "ZONE" ) .. " " .. money( p ) .. " NET_WENT " .. EX.G( "NET_WENT" ) .. " в списке " .. tostring( EX.net.plan.members[EX.net.me] ) ); say( "zone", EX.N( "ZONE" ) ); check( "два сбора разрешились быстро", GameGetFrameNum() - TT.f < 600 ) end )
+sync( "s2" )
+add( 5, function() check( "зона одна", tonumber( heard( "zone" ) ) == EX.N( "ZONE" ) ); check( "заплачено за свою зону", EX.profile().gold == 1000 - EX.ZONES[EX.N( "ZONE" )].fee, EX.profile().gold .. " плата " .. EX.ZONES[EX.N( "ZONE" )].fee ) end )
+finish()

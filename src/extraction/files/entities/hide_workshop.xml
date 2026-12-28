@@ -1,0 +1,3 @@
+<Entity name="ex_hide_workshop" tags="workshop,ex_hide">
+	<HitboxComponent aabb_min_x="-250" aabb_max_x="250" aabb_min_y="-160" aabb_max_y="40" ></HitboxComponent>
+</Entity>

@@ -1,0 +1,350 @@
+<Entity name="ex_base_decor" tags="ex_base,ex_base_decor" >
+
+  <SpriteComponent image_file="mods/extraction/files/base_rug.png" offset_x="64" offset_y="3" z_index="1.6" >
+  </SpriteComponent>
+
+  <SpriteComponent image_file="mods/extraction/files/base_shelf.png" offset_x="-57" offset_y="52" z_index="1.5" >
+  </SpriteComponent>
+
+  <SpriteComponent image_file="mods/extraction/files/base_lantern_1.png" offset_x="160" offset_y="152" z_index="1.5" >
+  </SpriteComponent>
+
+  <SpriteComponent image_file="mods/extraction/files/base_lantern_2.png" offset_x="114" offset_y="152" z_index="1.5" >
+  </SpriteComponent>
+
+  <SpriteComponent image_file="mods/extraction/files/base_lantern_3.png" offset_x="25" offset_y="152" z_index="1.5" >
+  </SpriteComponent>
+
+  <SpriteComponent image_file="mods/extraction/files/base_lantern_4.png" offset_x="-20" offset_y="152" z_index="1.5" >
+  </SpriteComponent>
+
+  <SpriteComponent image_file="mods/extraction/files/base_lantern_5.png" offset_x="-66" offset_y="152" z_index="1.5" >
+  </SpriteComponent>
+
+  <SpriteComponent image_file="mods/extraction/files/base_candles_1.png" offset_x="160" offset_y="9" z_index="1.5" >
+  </SpriteComponent>
+
+  <SpriteComponent image_file="mods/extraction/files/base_candles_2.png" offset_x="25" offset_y="9" z_index="1.5" >
+  </SpriteComponent>
+
+  <SpriteComponent image_file="mods/extraction/files/base_candles_3.png" offset_x="-66" offset_y="9" z_index="1.5" >
+  </SpriteComponent>
+
+  <Entity>
+    <InheritTransformComponent>
+      <Transform position.x="-158" position.y="-94" ></Transform>
+    </InheritTransformComponent>
+    <SpriteComponent image_file="mods/extraction/files/base_lantern_flame.xml" offset_x="0" offset_y="0" rect_animation="a" z_index="1.4" emissive="1" >
+    </SpriteComponent>
+    <LightComponent radius="72" r="255" g="170" b="90" offset_x="3" offset_y="4" >
+    </LightComponent>
+    <ParticleEmitterComponent
+      emitted_material_name="spark_yellow"
+      create_real_particles="0"
+      emit_cosmetic_particles="1"
+      render_on_grid="1"
+      fade_based_on_lifetime="1"
+      collide_with_grid="1"
+      render_back="0"
+      gravity.x="0"
+      gravity.y="0"
+      count_min="1"
+      count_max="1"
+      is_emitting="1"
+      offset.x="3"
+      offset.y="0"
+      x_pos_offset_min="-4"
+      x_pos_offset_max="4"
+      y_pos_offset_min="-2"
+      y_pos_offset_max="2"
+      x_vel_min="-5"
+      x_vel_max="5"
+      y_vel_min="-12"
+      y_vel_max="-4"
+      lifetime_min="0.5"
+      lifetime_max="1.2"
+      airflow_force="0.3"
+      airflow_time="0.3"
+      airflow_scale="0.1"
+      emission_interval_min_frames="50"
+      emission_interval_max_frames="110"
+      emission_chance="30" >
+    </ParticleEmitterComponent>
+  </Entity>
+
+  <Entity>
+    <InheritTransformComponent>
+      <Transform position.x="-112" position.y="-97" ></Transform>
+    </InheritTransformComponent>
+    <SpriteComponent image_file="mods/extraction/files/base_lantern_flame.xml" offset_x="0" offset_y="0" rect_animation="b" z_index="1.4" emissive="1" >
+    </SpriteComponent>
+    <LightComponent radius="72" r="255" g="170" b="90" offset_x="3" offset_y="4" >
+    </LightComponent>
+    <ParticleEmitterComponent
+      emitted_material_name="spark_yellow"
+      create_real_particles="0"
+      emit_cosmetic_particles="1"
+      render_on_grid="1"
+      fade_based_on_lifetime="1"
+      collide_with_grid="1"
+      render_back="0"
+      gravity.x="0"
+      gravity.y="0"
+      count_min="1"
+      count_max="1"
+      is_emitting="1"
+      offset.x="3"
+      offset.y="0"
+      x_pos_offset_min="-4"
+      x_pos_offset_max="4"
+      y_pos_offset_min="-2"
+      y_pos_offset_max="2"
+      x_vel_min="-5"
+      x_vel_max="5"
+      y_vel_min="-12"
+      y_vel_max="-4"
+      lifetime_min="0.5"
+      lifetime_max="1.2"
+      airflow_force="0.3"
+      airflow_time="0.3"
+      airflow_scale="0.1"
+      emission_interval_min_frames="50"
+      emission_interval_max_frames="110"
+      emission_chance="30" >
+    </ParticleEmitterComponent>
+  </Entity>
+
+  <Entity>
+    <InheritTransformComponent>
+      <Transform position.x="-23" position.y="-92" ></Transform>
+    </InheritTransformComponent>
+    <SpriteComponent image_file="mods/extraction/files/base_lantern_flame.xml" offset_x="0" offset_y="0" rect_animation="c" z_index="1.4" emissive="1" >
+    </SpriteComponent>
+    <LightComponent radius="72" r="255" g="170" b="90" offset_x="3" offset_y="4" >
+    </LightComponent>
+    <ParticleEmitterComponent
+      emitted_material_name="spark_yellow"
+      create_real_particles="0"
+      emit_cosmetic_particles="1"
+      render_on_grid="1"
+      fade_based_on_lifetime="1"
+      collide_with_grid="1"
+      render_back="0"
+      gravity.x="0"
+      gravity.y="0"
+      count_min="1"
+      count_max="1"
+      is_emitting="1"
+      offset.x="3"
+      offset.y="0"
+      x_pos_offset_min="-4"
+      x_pos_offset_max="4"
+      y_pos_offset_min="-2"
+      y_pos_offset_max="2"
+      x_vel_min="-5"
+      x_vel_max="5"
+      y_vel_min="-12"
+      y_vel_max="-4"
+      lifetime_min="0.5"
+      lifetime_max="1.2"
+      airflow_force="0.3"
+      airflow_time="0.3"
+      airflow_scale="0.1"
+      emission_interval_min_frames="50"
+      emission_interval_max_frames="110"
+      emission_chance="30" >
+    </ParticleEmitterComponent>
+  </Entity>
+
+  <Entity>
+    <InheritTransformComponent>
+      <Transform position.x="22" position.y="-96" ></Transform>
+    </InheritTransformComponent>
+    <SpriteComponent image_file="mods/extraction/files/base_lantern_flame.xml" offset_x="0" offset_y="0" rect_animation="c" z_index="1.4" emissive="1" >
+    </SpriteComponent>
+    <LightComponent radius="72" r="255" g="170" b="90" offset_x="3" offset_y="4" >
+    </LightComponent>
+    <ParticleEmitterComponent
+      emitted_material_name="spark_yellow"
+      create_real_particles="0"
+      emit_cosmetic_particles="1"
+      render_on_grid="1"
+      fade_based_on_lifetime="1"
+      collide_with_grid="1"
+      render_back="0"
+      gravity.x="0"
+      gravity.y="0"
+      count_min="1"
+      count_max="1"
+      is_emitting="1"
+      offset.x="3"
+      offset.y="0"
+      x_pos_offset_min="-4"
+      x_pos_offset_max="4"
+      y_pos_offset_min="-2"
+      y_pos_offset_max="2"
+      x_vel_min="-5"
+      x_vel_max="5"
+      y_vel_min="-12"
+      y_vel_max="-4"
+      lifetime_min="0.5"
+      lifetime_max="1.2"
+      airflow_force="0.3"
+      airflow_time="0.3"
+      airflow_scale="0.1"
+      emission_interval_min_frames="50"
+      emission_interval_max_frames="110"
+      emission_chance="30" >
+    </ParticleEmitterComponent>
+  </Entity>
+
+  <Entity>
+    <InheritTransformComponent>
+      <Transform position.x="68" position.y="-93" ></Transform>
+    </InheritTransformComponent>
+    <SpriteComponent image_file="mods/extraction/files/base_lantern_flame.xml" offset_x="0" offset_y="0" rect_animation="a" z_index="1.4" emissive="1" >
+    </SpriteComponent>
+    <LightComponent radius="72" r="255" g="170" b="90" offset_x="3" offset_y="4" >
+    </LightComponent>
+    <ParticleEmitterComponent
+      emitted_material_name="spark_yellow"
+      create_real_particles="0"
+      emit_cosmetic_particles="1"
+      render_on_grid="1"
+      fade_based_on_lifetime="1"
+      collide_with_grid="1"
+      render_back="0"
+      gravity.x="0"
+      gravity.y="0"
+      count_min="1"
+      count_max="1"
+      is_emitting="1"
+      offset.x="3"
+      offset.y="0"
+      x_pos_offset_min="-4"
+      x_pos_offset_max="4"
+      y_pos_offset_min="-2"
+      y_pos_offset_max="2"
+      x_vel_min="-5"
+      x_vel_max="5"
+      y_vel_min="-12"
+      y_vel_max="-4"
+      lifetime_min="0.5"
+      lifetime_max="1.2"
+      airflow_force="0.3"
+      airflow_time="0.3"
+      airflow_scale="0.1"
+      emission_interval_min_frames="50"
+      emission_interval_max_frames="110"
+      emission_chance="30" >
+    </ParticleEmitterComponent>
+  </Entity>
+
+  <Entity>
+    <InheritTransformComponent>
+      <Transform position.x="-160" position.y="-9" ></Transform>
+    </InheritTransformComponent>
+    <SpriteComponent image_file="mods/extraction/files/base_candle_flames.xml" offset_x="0" offset_y="0" rect_animation="c1" z_index="1.4" emissive="1" >
+    </SpriteComponent>
+    <LightComponent radius="28" r="255" g="160" b="70" offset_x="5" offset_y="3" >
+    </LightComponent>
+  </Entity>
+
+  <Entity>
+    <InheritTransformComponent>
+      <Transform position.x="-25" position.y="-9" ></Transform>
+    </InheritTransformComponent>
+    <SpriteComponent image_file="mods/extraction/files/base_candle_flames.xml" offset_x="0" offset_y="0" rect_animation="c2" z_index="1.4" emissive="1" >
+    </SpriteComponent>
+    <LightComponent radius="28" r="255" g="160" b="70" offset_x="5" offset_y="3" >
+    </LightComponent>
+  </Entity>
+
+  <Entity>
+    <InheritTransformComponent>
+      <Transform position.x="66" position.y="-9" ></Transform>
+    </InheritTransformComponent>
+    <SpriteComponent image_file="mods/extraction/files/base_candle_flames.xml" offset_x="0" offset_y="0" rect_animation="c3" z_index="1.4" emissive="1" >
+    </SpriteComponent>
+    <LightComponent radius="28" r="255" g="160" b="70" offset_x="5" offset_y="3" >
+    </LightComponent>
+  </Entity>
+
+  <Entity>
+    <InheritTransformComponent>
+      <Transform position.x="59" position.y="-65" ></Transform>
+    </InheritTransformComponent>
+    <SpriteComponent image_file="mods/extraction/files/base_cat.xml" offset_x="0" offset_y="0" rect_animation="sleep" z_index="1.4" emissive="0" >
+    </SpriteComponent>
+  </Entity>
+
+  <Entity>
+    <InheritTransformComponent>
+      <Transform position.x="0" position.y="-76" ></Transform>
+    </InheritTransformComponent>
+    <ParticleEmitterComponent
+      emitted_material_name="spark_white"
+      create_real_particles="0"
+      emit_cosmetic_particles="1"
+      render_on_grid="1"
+      fade_based_on_lifetime="1"
+      collide_with_grid="1"
+      render_back="0"
+      gravity.x="0"
+      gravity.y="0"
+      count_min="1"
+      count_max="1"
+      is_emitting="1"
+      color="ff807868"
+      x_pos_offset_min="-185"
+      x_pos_offset_max="185"
+      y_pos_offset_min="-45"
+      y_pos_offset_max="65"
+      x_vel_min="-4"
+      x_vel_max="4"
+      y_vel_min="-2"
+      y_vel_max="3"
+      lifetime_min="4"
+      lifetime_max="8"
+      airflow_force="0.2"
+      airflow_time="1"
+      airflow_scale="0.05"
+      emission_interval_min_frames="30"
+      emission_interval_max_frames="60" >
+    </ParticleEmitterComponent>
+  </Entity>
+
+  <Entity>
+    <InheritTransformComponent>
+      <Transform position.x="146" position.y="-28" ></Transform>
+    </InheritTransformComponent>
+    <ParticleEmitterComponent
+      emitted_material_name="spark_purple"
+      create_real_particles="0"
+      emit_cosmetic_particles="1"
+      render_on_grid="1"
+      fade_based_on_lifetime="1"
+      collide_with_grid="1"
+      render_back="0"
+      gravity.x="0"
+      gravity.y="0"
+      count_min="1"
+      count_max="1"
+      is_emitting="1"
+      area_circle_radius.min="6"
+      area_circle_radius.max="22"
+      x_vel_min="-3"
+      x_vel_max="3"
+      y_vel_min="-9"
+      y_vel_max="-2"
+      lifetime_min="1"
+      lifetime_max="2.5"
+      airflow_force="0.2"
+      airflow_time="1"
+      airflow_scale="0.05"
+      emission_interval_min_frames="20"
+      emission_interval_max_frames="40" >
+    </ParticleEmitterComponent>
+  </Entity>
+
+</Entity>

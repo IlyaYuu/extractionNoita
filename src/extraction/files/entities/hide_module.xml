@@ -1,0 +1,5 @@
+<Entity tags="ex_hide">
+	<SpriteComponent image_file="mods/extraction/files/hm_alchemy_0.png" offset_x="29" offset_y="62" z_index="1.2" ></SpriteComponent>
+	<InteractableComponent radius="24" name="hide_alchemy" ui_text="[E] Убежище" ></InteractableComponent>
+	<LuaComponent script_interacting="mods/extraction/files/interact.lua" execute_every_n_frame="-1" ></LuaComponent>
+</Entity>

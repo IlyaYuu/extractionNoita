@@ -1,0 +1,4 @@
+<Sprite filename="mods/extraction/files/base_cat.png" offset_x="0" offset_y="0" default_animation="sleep" >
+ <RectAnimation name="sleep" pos_x="0" pos_y="0" frame_count="4" frame_width="24" frame_height="18" frame_wait="0.55" frames_per_row="4" loop="1" >
+ </RectAnimation>
+</Sprite>

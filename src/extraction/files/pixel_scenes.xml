@@ -1,0 +1,10 @@
+<PixelScenes>
+  <PixelSceneFiles></PixelSceneFiles>
+  <BackgroundImages></BackgroundImages>
+  <mBufferedPixelScenes>
+    <PixelScene background_filename="mods/extraction/files/base_bg.png" clean_area_before="1" colors_filename="mods/extraction/files/base_visual.png" material_filename="mods/extraction/files/base.png" pos_x="0" pos_y="3172" skip_biome_checks="1" skip_edge_textures="0" >
+    </PixelScene>
+    <PixelScene background_filename="mods/extraction/files/wing_bg.png" clean_area_before="1" colors_filename="mods/extraction/files/wing_visual.png" material_filename="mods/extraction/files/wing.png" pos_x="-512" pos_y="3172" skip_biome_checks="1" skip_edge_textures="0" >
+    </PixelScene>
+  </mBufferedPixelScenes>
+</PixelScenes>
