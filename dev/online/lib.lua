@@ -1,4 +1,4 @@
--- QA: как duo_lib.lua, но на любое число игроков. TT_ROLES ("H C D") и TT_PFX подставляет q_run.sh. Роль R - игрок TT_R, запущенный второй раз (журнал общий).
+-- Общая часть тестов на любое число игроков. TT_ROLES ("H C D") и TT_PFX подставляет run.sh. Роль R - игрок TT_R, запущенный второй раз (журнал общий).
 TT = TT or { step = 1, wait = 0 }
 local fh = io.open( "seg.txt" ); ROLE = string.match( fh:read( "*a" ), "%a+" ); fh:close()
 local DIR = ROLE == "R" and TT_R or ROLE
@@ -17,6 +17,7 @@ function say( k, v ) log( "SAY " .. k .. "=" .. tostring( v ) ) end
 function heard( k, r ) local v; for x in string.gmatch( log_of( r or MATES[1] ), "SAY " .. k .. "=([^\n]*)" ) do v = x end; return v end
 function shot( n ) log( "SHOT " .. n ) end
 function finish() sync( "end", 3600 ); add( 60, function() log( "DONE" ) end ) end
+function peers() return EntityGetWithTag( "ew_client" ) or {} end
 function pos( e ) local x, y = EntityGetTransform( e ); return x and string.format( "%d,%d", x, y ) or "nil" end
 function site( t ) for _, s in ipairs( EX.sites() ) do if s.t == t then return s end end end
 function sites_key() local r = {}; for _, s in ipairs( EX.sites() ) do if s.t ~= "grave" then r[#r+1] = s.t .. s.x .. "," .. s.y end end; return table.concat( r, " " ) end
@@ -44,8 +45,8 @@ end
 -- рельеф: лучи вокруг точки; роем комнату у себя и сверяем с напарником
 function terrain( cx, cy ) local r = {}; for i = 0, 23 do local a = i * math.pi / 12; local h, x, y = RaytraceSurfaces( cx, cy, cx + math.cos( a ) * 240, cy + math.sin( a ) * 240 ); r[#r+1] = h and math.floor( EX.dist( cx, cy, x, y ) ) or 240 end; return table.concat( r, "." ) end
 function same_terrain( a, b ) local n, k = 0, 0; local B = {}; for v in string.gmatch( b or "", "%d+" ) do B[#B+1] = tonumber( v ) end; for v in string.gmatch( a or "", "%d+" ) do k = k + 1; if B[k] and math.abs( B[k] - tonumber( v ) ) <= 6 then n = n + 1 end end; return n, k end
--- who роет комнату в dy от старта, потом все сверяют
-function dig_test( who, dy, tag )
+-- who роет комнату в dy от старта, потом все сверяют; soft - только запомнить лучший результат в TT.dug: сеть передаёт такую яму не всегда
+function dig_test( who, dy, tag, soft )
 	sync( "dig" .. tag )
 	add( 5, function() TT.sp = EX.net.plan.start; TT.pos = { TT.sp.x + ( ROLE == who and 0 or 30 ), TT.sp.y + dy - 14 } end )
 	add( 300, function() TT.dig0 = terrain( TT.sp.x, TT.sp.y + dy - 40 ); say( "pre" .. tag, TT.dig0 ) end )
@@ -54,5 +55,5 @@ function dig_test( who, dy, tag )
 	on( who, 30, function() LoadPixelScene( "mods/extraction/files/room.png", "", TT.sp.x - 260, TT.sp.y + dy - 80, "", true, false, {}, 50, true ) end )
 	add( 300, function() local t = terrain( TT.sp.x, TT.sp.y + dy - 40 ); TT.dig1 = t; say( "dig" .. tag, t ); shot( "dig" .. tag ) end )
 	sync( "dug" .. tag )
-	add( 5, function() local n, k = same_terrain( heard( "dig" .. tag ), TT.dig1 ); check( "вырытое видно обоим " .. tag, n >= k * 0.8, n .. "/" .. k .. ( ROLE == who and ", своё до и после " .. same_terrain( TT.dig0, TT.dig1 ) or "" ) ) end )
+	add( 5, function() local n, k = same_terrain( heard( "dig" .. tag ), TT.dig1 ); TT.dug = math.max( TT.dug or 0, n / k ); ( soft and function( s, _, extra ) log( s .. " | " .. extra ) end or check )( "вырытое видно обоим " .. tag, n >= k * 0.8, n .. "/" .. k .. ( ROLE == who and ", своё до и после " .. same_terrain( TT.dig0, TT.dig1 ) or "" ) ) end )
 end

@@ -1,4 +1,4 @@
--- QA: трое. ROLES="H C D" bash q_run.sh q_three 110 r
+-- QA: трое. ROLES="H C D" bash run.sh q_three 110 r
 TT.god = true
 setup( 1000 )
 local function all_same( name, k, mine ) local ok, r = true, {}; for _, m in ipairs( MATES ) do local v = heard( k, m ); r[#r+1] = tostring( v ); if v ~= tostring( mine ) then ok = false end end; check( name, ok, tostring( mine ) .. " / " .. table.concat( r, " / " ) ) end

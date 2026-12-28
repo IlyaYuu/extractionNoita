@@ -9,6 +9,7 @@ local function inw( p ) local n = 0; for _, w in ipairs( EX.carried( p ).wands )
 local function loose( p ) return #EX.spell_pool( p, true ) end
 add( 150, function( p )
 	log( "START" ); P().report = nil
+	for _, w in ipairs( EX.carried( p ).wands ) do local ws = EX.wand_slots( w ); for i = 0, ws.cap - 1 do if inw( p ) < 3 and not ws.slots[i] then local c = EX.new_card( "BOMB" ); c.free, c.sx = true, i; EX.fill_wand( w, { c }, 0, 0 ) end end end -- игра иногда даёт меньше трёх
 	local m, w, free = EX.merge_pool( p ), 0, 0
 	for _, s in ipairs( m ) do if s.w then w = w + 1 end; if s.it.free then free = free + 1 end end
 	check( "стартовые из посохов видны", w >= 3 and w == inw( p ) and free >= 3, "всего " .. #m .. ", в посохах " .. w .. ", стартовых " .. free )

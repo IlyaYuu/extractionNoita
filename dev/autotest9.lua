@@ -126,6 +126,7 @@ local function snap( p )
 	return { panel = EX.G( "PANEL" ), gold = EX.get_gold( p ), pg = s.gold, stash = #s.stash, cards = #c.cards, wands = #c.wands, pocket = s.pocket and s.pocket.id, bp = #s.blueprints, bb = #s.buyback, shop = #s.shop, perks = #s.perks, orders = #s.orders, keys = s.keys, hp = s.hp, slots = s.slots, prizes = s.prizes, depth = s.depth,
 		wn = ws and ws.n or 0, all = ( function() local n = 0; for _, e in ipairs( c.wands ) do n = n + EX.wand_slots( e ).n end return n end )(), cap = ws and ws.cap or 0, w = w and wand_str( w ) or "-", ins = w and EX.is_insured( w ), st = EX.state() }
 end
+local can = EX.can_move; function EX.can_move( p, s, t ) local ok, why = can( p, s, t ); TT.why = tostring( s.it and ( s.it.id or s.it.kind ) ) .. " -> " .. t.k .. " " .. tostring( ok ) .. " " .. tostring( why ); return ok, why end -- последняя попытка переноса: видна в строке FAIL
 local function total( s ) return s.stash + s.cards + s.all + ( s.pocket and 1 or 0 ) end
 local passed, failed = 0, 0
 local function run( p )
@@ -187,7 +188,7 @@ local function run( p )
 		local ok, res = true, nil
 		if check then ok, res = pcall( check, a, b ); if ok then ok = res end end
 		if ok then passed = passed + 1 else failed = failed + 1 end
-		log( ( ok and "PASS " or "FAIL " ) .. name .. ( ok and "" or " | " .. tostring( res ) .. " | до: " .. EX.serialize( a ):sub( 1, 0 ) .. a.panel .. " g" .. a.gold .. " s" .. a.stash .. " c" .. a.cards .. " w" .. a.wn .. " после: " .. b.panel .. " g" .. b.gold .. " s" .. b.stash .. " c" .. b.cards .. " w" .. b.wn ) )
+		log( ( ok and "PASS " or "FAIL " ) .. name .. ( ok and "" or " | " .. tostring( res ) .. " | до: " .. EX.serialize( a ):sub( 1, 0 ) .. a.panel .. " g" .. a.gold .. " s" .. a.stash .. " c" .. a.cards .. " w" .. a.wn .. " после: " .. b.panel .. " g" .. b.gold .. " s" .. b.stash .. " c" .. b.cards .. " w" .. b.wn .. " | " .. tostring( TT.why ) .. ", карман " .. tostring( a.pocket ) .. " и " .. tostring( b.pocket ) ) )
 		cur = nil
 	end
 end
@@ -212,6 +213,7 @@ if SEG == "C" then
 	act( "тащим: сундук -> значок посоха", "drag2", { "s4", "w2" }, k( function( a, b ) return b.wn == a.wn + 1 and b.stash == a.stash - 1 end ) )
 	act( "тащим: посох -> другой посох", "drag2", { "ws2_7", "ws0_0" }, k( function( a, b ) return b.wn == a.wn end ) )
 	act( "тащим: посох -> карман", "drag2", { "ws2_0", "pocket" }, k( function( a, b ) return b.pocket and b.wn == a.wn - 1 end ) )
+	act( "другое заклинание в карман", "do", function() P().pocket = EX.new_card( "NUKE" ) end )
 	act( "тащим: сундук -> занятый карман", "drag2", { "s5", "pocket" }, k( function( a, b ) return b.pocket and b.pocket ~= a.pocket and b.stash == a.stash end ) )
 	act( "тащим: карман -> сумка", "drag2", { "pocket", "b12" }, k( function( a, b ) return not b.pocket and b.cards == a.cards + 1 end ) )
 	act( "тащим мимо: ничего не меняется", "drag2", { "b2", { 200, 188 } }, same( "cards", "stash", "w" ) )

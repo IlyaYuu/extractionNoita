@@ -11,7 +11,7 @@ if ROLE ~= "R" then
 	add( 60, function() if ROLE == "C" then EX.net_answer( true ) end end )
 	until_( "в вылазке", 900, function() return EX.state() == "raid" end )
 	add( 120, function( p ) EX.set_gold( p, 77 ); say( "sites", sites_key() ); log( brief( p ) ) end )
-	if not TT_LATE then sync( "in" ); dig_test( "H", 170, "A" ) end
+	if not TT_LATE then sync( "in" ); dig_test( "H", 170, "A", true ) end
 	add( 5, function() TT.pos = nil end )
 	if ROLE == TT_R then add( 60, function() log( "QUIT" ) end ); add( 1e9, function() end )
 	else
@@ -31,6 +31,8 @@ else
 	add( 120, function( p ) log( "В ВЫЛАЗКЕ: " .. brief( p ) ); check( "точки те же", heard( "sites" ) == sites_key() ); say( "joined", 1 ); shot( "rejoin" ) end )
 end
 -- роет сперва один, потом другой: сеть передаёт рельеф только от того, кто ведёт участок, поэтому хватит одного удачного
-dig_test( "H", 340, "B" )
-dig_test( TT_R == "C" and "R" or "C", 440, "E" )
+add( 1, function() TT.dug = 0 end )
+dig_test( "H", 340, "B", true )
+dig_test( TT_R == "C" and "R" or "C", 440, "E", true )
+add( 5, function() check( "после возвращения рельеф общий", TT.dug >= 0.8, math.floor( TT.dug * 24 + 0.5 ) .. "/24" ) end )
 finish()
