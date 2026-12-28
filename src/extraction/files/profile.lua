@@ -127,19 +127,8 @@ function EX.give( player, it )
 	return true
 end
 
-function EX.take( player, index )
-	local p = EX.profile()
-	local it = p.stash[index]
-	if not it then return false end
-	local ok, err = EX.give( player, it )
-	if not ok then return false, err end
-	table.remove( p.stash, index )
-	EX.save()
-	return true
-end
-
--- всё, что лежит на полу базы, перед вылазкой убираем в сундук: мир будет создан заново
-function EX.sweep_floor( force ) -- force: не смотреть на размер сундука
+-- всё, что лежит на полу базы, перед вылазкой убираем в сундук, даже полный: мир будет создан заново
+function EX.sweep_floor()
 	local B, p, lost = EX.BASE, EX.profile(), 0
 	local list, seen = EntityGetInRadius( B.x, B.y - 50, 320 ), {}
 	for _, e in ipairs( EntityGetInRadius( B.x - 512, B.y - 50, 320 ) ) do list[#list+1] = e end -- крыло с убежищем
@@ -148,7 +137,7 @@ function EX.sweep_floor( force ) -- force: не смотреть на разме
 		seen[e] = true
 		if not again and EntityGetRootEntity( e ) == e and EntityGetIsAlive( e ) and not EntityHasTag( e, "ex_base" )
 			and EntityGetFirstComponentIncludingDisabled( e, "ItemComponent" ) and not EntityHasTag( e, "gold_nugget" ) then
-			local it = ( force or #p.stash < EX.stash_size() ) and EX.read_item( e )
+			local it = EX.read_item( e )
 			if it then p.stash[#p.stash+1] = it; EntityKill( e ) else lost = lost + 1 end
 		end
 	end
@@ -168,7 +157,7 @@ end
 -- next_profile заменяет текущий профиль; всё, что при игроке и на полу, уходит в сундук старого
 local function switch_profile( player, next_profile )
 	local old = EX.profile()
-	EX.sweep_floor( true )
+	EX.sweep_floor()
 	local c = EX.carried( player )
 	for _, list in ipairs( { c.wands, c.items, c.cards } ) do
 		for _, e in ipairs( list ) do

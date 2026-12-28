@@ -196,12 +196,6 @@ function UI.para( x, y, w, s, c, max )
 	return y
 end
 
-function UI.head( x, y, s, right )
-	local w = UI.text( x, y, s, C.dim )
-	if right then UI.text( right, y, "", C.dim ) end
-	return w
-end
-
 function UI.bar( x, y, w, h, k, c, back )
 	UI.rect( x, y, w, h, back or { 0.05, 0.03, 0.04 }, 1, 34 )
 	UI.rect( x, y, math.floor( w * math.max( 0, math.min( 1, k ) ) + 0.5 ), h, c, 1, 33 )

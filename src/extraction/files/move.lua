@@ -58,6 +58,7 @@ function EX.can_move( player, s, t )
 		if old and old.it.frozen then return false, "Заклинание закреплено в посохе" end
 		return true
 	end
+	if not EX.can_make( it ) then return false, "Предмет из отключённого мода" end
 	if home( it ) ~= t.k then return false, t.k == "bag" and "Сумка только для заклинаний" or t.k == "wand" and "Место для посоха" or "Место для зелий и предметов" end
 	if s.k ~= t.k and not free_place( EX.places( player, t.k ), CAP[t.k] ) then return false, FULL[t.k] end
 	return true
@@ -143,6 +144,7 @@ function EX.move( player, s, t )
 	end
 	EX.refresh( player )
 	EX.save()
+	if EX.state() == "raid" then EX.remember( player ) end -- снимок для могилы: иначе вещь из кармана удвоится или пропадёт
 	return true
 end
 

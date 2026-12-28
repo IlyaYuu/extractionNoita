@@ -43,42 +43,6 @@ end
 
 local function done( player ) EX.refresh( player ); EX.save(); return true end
 
--- s - элемент из EX.spell_pool; slot - куда (nil - первая свободная ячейка)
-function EX.wand_put( player, w, slot, s )
-	local ws = EX.wand_slots( w )
-	if not slot then
-		for i = 0, ws.cap - 1 do if not ws.slots[i] then slot = i; break end end
-		if not slot then return false, "В посохе нет свободных ячеек: выбери, что заменить" end
-	end
-	if slot >= ws.cap then return false end
-	local old = ws.slots[slot]
-	if old and old.it.frozen then return false, "Это заклинание закреплено в посохе" end
-	fix_slots( ws )
-	local c = {}
-	for k, v in pairs( s.it ) do c[k] = v end
-	c.sx, c.sy = slot, 0
-	EX.pool_remove( player, s )
-	if old then
-		if not put_back( player, old.it ) then table.insert( EX.profile().stash, old.it ) end -- место занимать больше негде, но вещь не теряем
-		drop_card( old )
-	end
-	local x, y = EntityGetTransform( w )
-	EX.fill_wand( w, { c }, x, y )
-	return done( player )
-end
-
-function EX.wand_take( player, w, slot )
-	local ws = EX.wand_slots( w )
-	local c = ws.slots[slot]
-	if not c then return false end
-	if c.it.frozen then return false, "Это заклинание закреплено в посохе" end
-	fix_slots( ws )
-	local ok, err = put_back( player, c.it )
-	if not ok then return false, err end
-	drop_card( c )
-	return done( player )
-end
-
 function EX.wand_clear( player, w )
 	local ws, n = EX.wand_slots( w ), 0
 	fix_slots( ws )

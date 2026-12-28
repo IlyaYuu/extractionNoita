@@ -48,7 +48,7 @@ function EX.blueprint_plan( player, e, ids )
 	local r = { use = {}, spare = {}, missing = {}, no_room = math.max( 0, #ids - room ) }
 	for i = 1, math.min( #ids, room ) do
 		local found
-		for _, s in ipairs( pool ) do if not s.used and s.it.id == ids[i] then found = s; break end end
+		for _, s in ipairs( pool ) do if not s.used and s.it.id == ids[i] and EX.action( ids[i] ) then found = s; break end end
 		if found then found.used = true; r.use[#r.use+1] = found else r.missing[#r.missing+1] = ids[i] end
 	end
 	for _, s in ipairs( pool ) do if s.src.own and not s.used then r.spare[#r.spare+1] = s end end

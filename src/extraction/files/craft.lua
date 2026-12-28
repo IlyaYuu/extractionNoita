@@ -1,4 +1,4 @@
--- Общий запас заклинаний (сумка + сундук), слияние и защищённый карман
+-- Общий запас заклинаний (сумка + сундук) и слияние
 
 -- { it = таблица предмета, e = сущность (только у того, что в сумке), key = постоянный ключ }
 -- стартовые заклинания не годятся там, где за них платят (заказы, задания); для крафта - all = true
@@ -54,27 +54,4 @@ function EX.merge( player, list )
 	EX.event( "merge" )
 	EX.save()
 	return true, TF( "Получено: {1} (уровень {2})", EX.item_name( it ), l ), it
-end
-
--------------------------------------------------------------- карман: лежит в профиле, поэтому смерть его не трогает
-
-function EX.pocket_put( player, e )
-	local p = EX.profile()
-	if p.pocket then return false, "Карман занят" end
-	local it = EX.read_item( e )
-	if not it or it.kind ~= "card" then return false, "Сюда можно только заклинание" end
-	p.pocket = it
-	EX.remove_carried( player, e )
-	EX.save()
-	return true
-end
-
-function EX.pocket_take( player )
-	local p = EX.profile()
-	if not p.pocket then return false end
-	local ok, err = EX.give( player, p.pocket )
-	if not ok then return false, err end
-	p.pocket = nil
-	EX.save()
-	return true
 end

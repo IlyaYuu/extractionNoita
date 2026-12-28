@@ -98,7 +98,8 @@ function EX.open_grave( z, x, y )
 	local step = math.min( 16, 380 / math.max( 1, #l ) )
 	for i, it in ipairs( l ) do
 		local e = EX.make_item( it, x + ( i - ( #l + 1 ) / 2 ) * step, y - 16 )
-		if e then EntityAddTag( e, "ex_seen" ) end -- иначе посох рассыплется на заклинания, как чужой
+		if e then EntityAddTag( e, "ex_seen" ) -- иначе посох рассыплется на заклинания, как чужой
+		else EX.profile().stash[#EX.profile().stash+1] = it end -- предмет из отключённого мода: пусть ждёт в сундуке
 	end
 	p.grave = nil
 	EX.stat( "graves", 1 )

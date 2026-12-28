@@ -154,7 +154,17 @@ local function make_container( p, x, y )
 	return e
 end
 
+-- всё ли, из чего состоит предмет, есть в этой игре: мод с заклинанием или жидкостью могли выключить
+function EX.can_make( it )
+	if it.kind == "card" then return EX.action( it.id ) ~= nil end
+	for _, c in ipairs( it.cards or {} ) do if not EX.action( c.id ) then return false end end
+	for m in pairs( it.mats or {} ) do if CellFactory_GetType( m ) < 0 then return false end end
+	return true
+end
+
+-- nil = создать нельзя; тогда предмет надо оставить там, где он лежит, иначе он пропадёт
 function EX.make_item( it, x, y )
+	if not EX.can_make( it ) then return nil end
 	if it.kind == "wand" then return make_wand( it, x, y ) end
 	if it.kind == "card" then return make_card( it, x, y ) end
 	if it.kind == "potion" or it.kind == "pouch" then return make_container( it, x, y ) end

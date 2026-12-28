@@ -64,7 +64,6 @@ local function stacks( list, keep )
 	table.sort( r, function( a, b ) if a.k ~= b.k then return a.k < b.k end return tostring( a.it ) < tostring( b.it ) end )
 	return r
 end
-UI.stacks = stacks
 
 local function stash_list() local r = {}; for _, it in ipairs( EX.profile().stash ) do r[#r+1] = { it = it } end; return r end
 local function stash_index( it ) for i, v in ipairs( EX.profile().stash ) do if v == it then return i end end end
@@ -113,7 +112,6 @@ UI.drop_to = drop_to
 local function quick( player )
 	return function( list ) act( function() return EX.move_all( player, list, EX.quick_target( list[1] ) ) end ) end
 end
-UI.quick = quick
 
 local HINT = { { "ЛКМ", "взять и перетащить" }, { "ПКМ", "сразу в сундук" } }
 
