@@ -40,6 +40,8 @@ local function world_number( n )
 end
 util.add_cross_call( "ex_net_reset", function( n ) world_number( n ); net.proxy_send( "reset_world", "" ) end )
 util.add_cross_call( "ex_net_number", world_number ) -- только номер: прежний мир прокси помнит
+-- игру закрыли посреди вылазки и открыли снова: номер мира в ней сброшен, и прокси отбрасывал бы изменения рельефа
+function module.on_local_player_spawn() world_number( tonumber( GlobalsGetValue( "EX_NET_WORLD", "0" ) ) or 0 ) end
 
 -- Entangled Worlds запоминает детали существ. Босс арены часть своих сразу убирает, и чтение по памяти даёт ошибку каждый кадр;
 -- повторная установка той же настройки заставляет всё перечитать
