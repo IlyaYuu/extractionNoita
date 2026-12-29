@@ -128,6 +128,6 @@ Heads up: the code comments are in Russian, and the Russian text in the code dou
 
 ## License
 
-Released under the [MIT License](LICENSE). Use it, change it, share it.
+**Do whatever you want with this mod.** Use it, change it, share it, build your own version. No permission or credit needed ([0BSD](LICENSE)).
 
-This is an unofficial fan project and isn't affiliated with Nolla Games. You'll need your own copy of Noita to play.
+This is an unofficial fan project and isn't affiliated with Nolla Games. Noita itself isn't covered by this license, and Nolla Games' modding agreement still applies: for example, Noita mods can't be sold without their permission.
