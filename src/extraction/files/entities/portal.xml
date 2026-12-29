@@ -1,6 +1,6 @@
 <Entity tags="ex_base,ex_base_v2">
 	<SpriteComponent image_file="mods/extraction/files/st_portal.png" offset_x="25" offset_y="27" z_index="1.2" ></SpriteComponent>
-	<InteractableComponent radius="30" name="portal" ui_text="[E] На вылазку" ></InteractableComponent>
+	<InteractableComponent radius="30" name="portal" ui_text="[E] Go raiding" ></InteractableComponent>
 	<LuaComponent script_interacting="mods/extraction/files/interact.lua" execute_every_n_frame="-1" ></LuaComponent>
 	<Base file="mods/extraction/files/entities/portal_gfx.xml" >
 		<LightComponent radius="140" r="140" g="80" b="255" ></LightComponent>

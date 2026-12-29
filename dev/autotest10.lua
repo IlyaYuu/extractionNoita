@@ -1,4 +1,3 @@
--- стражи: дерётся ли каждый. Сегменты 1-5 - зоны; игрок стоит на месте 12 с, считаем снаряды стража и потерянное здоровье
 TT = TT or { n = 0, lost = 0, peak = 0, shots = 0, seen = {} }
 local function log( s ) local h = io.open( "ex_test.log", "a" ); h:write( GameGetFrameNum() .. " " .. tostring( s ) .. "\n" ); h:close() end
 local h = io.open( "seg.txt" ); local Z = tonumber( h:read( "*l" ) ); h:close()
@@ -33,7 +32,7 @@ function TT_tick()
 	end
 	if n == 1200 then
 		local r = {}; for k, v in pairs( kinds ) do r[#r+1] = k .. "x" .. v end
-		log( string.format( "ЗОНА %d страж=%s: снарядов %d (%s), урон за 12 с %.0f HP, пик %.0f, средняя дистанция %.0f", Z, g and EntityGetFilename( g ):match( "[^/]+$" ) or "нет", TT.shots, table.concat( r, " " ), TT.lost * 25, TT.peak * 25, dist / math.max( 1, n_dist ) ) )
+		log( string.format( "ZONE %d guard=%s: projectiles %d (%s), damage over 12 s %.0f HP, peak %.0f, average distance %.0f", Z, g and EntityGetFilename( g ):match( "[^/]+$" ) or "no", TT.shots, table.concat( r, " " ), TT.lost * 25, TT.peak * 25, dist / math.max( 1, n_dist ) ) )
 		log( "DONE" )
 	end
 end

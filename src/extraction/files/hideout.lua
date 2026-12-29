@@ -1,8 +1,5 @@
--- Убежище: постройка модулей, производство после вылазок, алхимия, объекты на базе.
-
 local H = EX.HIDE
 
--- в старом профиле раздела нет
 local function data()
 	local p = EX.profile()
 	p.hide = p.hide or {}
@@ -22,9 +19,6 @@ end
 
 local function quest( key, d ) if EX.quest_event then EX.quest_event( key, 1, d ) end end
 
------------------------------------------------------------------- постройка
-
--- что стоит следующий уровень: { gold, n, lvl }; nil - строить больше нечего
 function EX.hide_cost( id )
 	local l = EX.hide_level( id ) + 1
 	local s = H.spells[l]
@@ -32,7 +26,6 @@ function EX.hide_cost( id )
 	return { gold = H.mods[id].price[l], n = s.n, lvl = s.lvl }
 end
 
--- самые дешёвые подходящие заклинания из сумки и сундука (вставленные в посохи не берутся)
 function EX.hide_spells( player, id )
 	local c, r = EX.hide_cost( id ), {}
 	if not c then return r end
@@ -51,28 +44,24 @@ function EX.hide_spells( player, id )
 end
 
 function EX.hide_build( player, id )
-	if not H.mods[id] then return false, "Такого модуля нет" end
+	if not H.mods[id] then return false, "There is no such module" end
 	local c = EX.hide_cost( id )
-	if not c then return false, "Выше уровня нет" end
-	if EX.get_gold( player ) < c.gold then return false, "Не хватает золота" end
+	if not c then return false, "This is the highest level" end
+	if EX.get_gold( player ) < c.gold then return false, "Not enough gold" end
 	local list = EX.hide_spells( player, id )
-	if #list < c.n then return false, TF( "Нужно заклинаний уровня {1}+: {2}, есть {3}", c.lvl, c.n, #list ) end
+	if #list < c.n then return false, TF( "Spells of level {1}+ needed: {2}, you have {3}", c.lvl, c.n, #list ) end
 	for _, s in ipairs( list ) do EX.pool_remove( player, s ) end
 	EX.pay( player, c.gold )
 	local h = data()
 	h.lv[id] = ( h.lv[id] or 0 ) + 1
 	quest( "build", { id = id, level = h.lv[id] } )
 	EX.save()
-	return true, TF( "{1}: уровень {2}", H.mods[id].name, h.lv[id] )
+	return true, TF( "{1}: level {2}", H.mods[id].name, h.lv[id] )
 end
 
------------------------------------------------------------------- жидкости
-
--- название и есть ли такой материал в этой игре (мод могли выключить)
 function EX.mat_name( m )
 	local t = CellFactory_GetType( m )
 	if not t or t < 0 then return m, false end
-	-- если язык режима совпадает с языком игры, названия берём у неё самой
 	if H.names[m] and ( EX.lang == "ru" or EX.lang ~= EX.game_lang() ) then return TR( H.names[m] ), true end
 	local s = GameTextGetTranslatedOrNot( CellFactory_GetUIName( t ) or "" )
 	return s ~= "" and s or m, true
@@ -97,7 +86,6 @@ local function kinds( tank )
 	return n
 end
 
--- сколько этой жидкости ещё влезет в бак
 function EX.hide_room( m )
 	local tank = data().tank
 	if not tank[m] and kinds( tank ) >= H.kinds then return 0 end
@@ -121,7 +109,6 @@ local function sorted( t )
 	return r
 end
 
--- src = { e = сущность в сумке } или { it = фляга из сундука }; возвращает перелитое количество по жидкостям
 local function drain_one( player, src )
 	local it = src.it
 	if src.e then
@@ -153,22 +140,21 @@ local function has_liquid( it ) return it and it.kind == "potion" and next( it.m
 local function why_full( it )
 	local tank = data().tank
 	for m in pairs( it.mats ) do
-		if not tank[m] and kinds( tank ) >= H.kinds then return TF( "В баке уже {1} жидкостей, разлей что-нибудь", H.kinds ) end
+		if not tank[m] and kinds( tank ) >= H.kinds then return TF( "The tank already holds {1} liquids, bottle something", H.kinds ) end
 	end
-	return "В баке нет места для этой жидкости"
+	return "No room in the tank for this liquid"
 end
 
 local function moved_text( moved )
 	local t = {}
 	for _, m in ipairs( sorted( moved ) ) do t[#t+1] = EX.mat_name( m ) .. " " .. moved[m] end
-	return TF( "В баке: {1}", table.concat( t, ", " ) )
+	return TF( "In the tank: {1}", table.concat( t, ", " ) )
 end
 
--- слить одну флягу
 function EX.hide_drain( player, src )
-	if EX.hide_level( "alchemy" ) < 1 then return false, "Сначала построй лабораторию" end
+	if EX.hide_level( "alchemy" ) < 1 then return false, "Build the laboratory first" end
 	local it = src.it or src.e and EX.read_item( src.e )
-	if not has_liquid( it ) then return false, "Фляга пустая" end
+	if not has_liquid( it ) then return false, "The flask is empty" end
 	local moved = drain_one( player, src )
 	if not moved then return false, why_full( it ) end
 	EX.refresh( player )
@@ -176,7 +162,6 @@ function EX.hide_drain( player, src )
 	return true, moved_text( moved )
 end
 
--- все фляги из сумки и сундука
 function EX.hide_flasks( player )
 	local r = {}
 	for _, e in ipairs( EX.carried( player ).items ) do
@@ -189,22 +174,21 @@ function EX.hide_flasks( player )
 	return r
 end
 
--- волшебные жидкости берегём: их "Слить всё" не трогает, только щелчок по самой фляге
 function EX.hide_precious( it )
 	for m in pairs( it.mats ) do if string.sub( m, 1, 13 ) == "magic_liquid_" then return true end end
 	return false
 end
 
 function EX.hide_drain_all( player )
-	if EX.hide_level( "alchemy" ) < 1 then return false, "Сначала построй лабораторию" end
+	if EX.hide_level( "alchemy" ) < 1 then return false, "Build the laboratory first" end
 	local n = 0
 	for _, f in ipairs( EX.hide_flasks( player ) ) do
 		if not EX.hide_precious( f.it ) and drain_one( player, f.bag and { e = f.e } or { it = f.it } ) then n = n + 1 end
 	end
-	if n == 0 then return false, "Сливать нечего или в баке нет места" end
+	if n == 0 then return false, "Nothing to pour, or the tank is full" end
 	EX.refresh( player )
 	EX.save()
-	return true, TF( "Слито фляг: {1}", n )
+	return true, TF( "Flasks poured: {1}", n )
 end
 
 local function new_flask( m, n ) return { kind = "potion", mats = { [m] = n }, barrel = H.flask } end
@@ -220,23 +204,22 @@ function EX.hide_recipe( id )
 	for _, r in ipairs( H.recipes ) do if r.id == id then return r end end
 end
 
--- чего не хватает: false - можно варить, иначе причина
 function EX.hide_brew_why( player, r )
-	if EX.hide_level( "alchemy" ) < r.level then return TF( "Нужна лаборатория уровня {1}", r.level ) end
+	if EX.hide_level( "alchemy" ) < r.level then return TF( "Needs a level {1} laboratory", r.level ) end
 	local tank = data().tank
 	for _, m in ipairs( sorted( r.need ) ) do
-		if ( tank[m] or 0 ) < r.need[m] then return TF( "Мало жидкости: {1} {2} из {3}", EX.mat_name( m ), ( tank[m] or 0 ), r.need[m] ) end
+		if ( tank[m] or 0 ) < r.need[m] then return TF( "Not enough liquid: {1} {2} of {3}", EX.mat_name( m ), ( tank[m] or 0 ), r.need[m] ) end
 	end
 	local _, known = EX.mat_name( r.out )
-	if not known then return "Такой жидкости нет в этой игре" end
-	if EX.get_gold( player ) < r.gold then return "Не хватает золота" end
-	if not stash_room() then return "Сундук полон" end
+	if not known then return "This game has no such liquid" end
+	if EX.get_gold( player ) < r.gold then return "Not enough gold" end
+	if not stash_room() then return "The stash is full" end
 	return false
 end
 
 function EX.hide_brew( player, id )
 	local r = EX.hide_recipe( id )
-	if not r then return false, "Нет такого рецепта" end
+	if not r then return false, "There is no such recipe" end
 	local why = EX.hide_brew_why( player, r )
 	if why then return false, why end
 	EX.pay( player, r.gold )
@@ -246,17 +229,16 @@ function EX.hide_brew( player, id )
 	p.stash[#p.stash+1] = new_flask( r.out, r.amount or H.flask )
 	quest( "brew", { id = r.id } )
 	EX.save()
-	return true, TF( "{1}: фляга в сундуке", r.name )
+	return true, TF( "{1}: flask is in the stash", r.name )
 end
 
--- разлить до одной фляги из бака (остаток меньше тоже можно, чтобы освободить место)
 function EX.hide_bottle( player, m )
-	if EX.hide_level( "alchemy" ) < 1 then return false, "Сначала построй лабораторию" end
+	if EX.hide_level( "alchemy" ) < 1 then return false, "Build the laboratory first" end
 	local tank = data().tank
-	if not tank[m] then return false, "Этой жидкости в баке нет" end
+	if not tank[m] then return false, "This liquid is not in the tank" end
 	local name, known = EX.mat_name( m )
-	if not known then return false, "Мод с этой жидкостью выключен" end
-	if not stash_room() then return false, "Сундук полон" end
+	if not known then return false, "The mod with this liquid is off" end
+	if not stash_room() then return false, "The stash is full" end
 	local ok, err = EX.pay( player, H.bottle_price )
 	if not ok then return false, err end
 	local n = math.min( H.flask, tank[m] )
@@ -264,12 +246,9 @@ function EX.hide_bottle( player, m )
 	local p = EX.profile()
 	p.stash[#p.stash+1] = new_flask( m, n )
 	EX.save()
-	return true, TF( "{1} {2}: фляга в сундуке", name, n )
+	return true, TF( "{1} {2}: flask is in the stash", name, n )
 end
 
------------------------------------------------------------------- производство
-
--- удачная эвакуация; возвращает строки для окна итогов
 function EX.hide_raid( r )
 	local out = {}
 	if ( r.time or 0 ) < H.min_time then return out end
@@ -282,9 +261,9 @@ function EX.hide_raid( r )
 		local f, need, cap, made = h.forge, H.forge.shifts[l], H.forge.cap[l], 0
 		f.prog = f.prog + shifts
 		while f.prog >= need and f.ready < cap do f.prog, f.ready, made = f.prog - need, f.ready + 1, made + 1 end
-		if f.ready >= cap then f.prog = 0 end -- полная полка не копит работу впрок
-		if made > 0 then out[#out+1] = TF( "Кузница: {1}", ( made == 1 and "ключ готов" or TF( "готово ключей: {1}", made ) ) )
-		elseif f.ready >= cap then out[#out+1] = "Кузница: полка полна, забери ключи" end
+		if f.ready >= cap then f.prog = 0 end
+		if made > 0 then out[#out+1] = TF( "Forge: {1}", ( made == 1 and "a key is ready" or TF( "keys ready: {1}", made ) ) )
+		elseif f.ready >= cap then out[#out+1] = "Forge: the shelf is full, take the keys" end
 	end
 
 	l = EX.hide_level( "scribe" )
@@ -295,8 +274,8 @@ function EX.hide_raid( r )
 			local id = EX.spell_of_level( H.scribe.lvl[l] )
 			if id then s.ready[#s.ready+1] = id; made = made + 1 end
 		end
-		if made > 0 then out[#out+1] = TF( "Скрипторий: {1}", ( made == 1 and "заклинание готово" or TF( "готово заклинаний: {1}", made ) ) )
-		elseif #s.ready >= H.scribe.cap[l] then out[#out+1] = "Скрипторий: забери заклинания" end
+		if made > 0 then out[#out+1] = TF( "Scriptorium: {1}", ( made == 1 and "a spell is ready" or TF( "spells ready: {1}", made ) ) )
+		elseif #s.ready >= H.scribe.cap[l] then out[#out+1] = "Scriptorium: take the spells" end
 	end
 
 	l = EX.hide_level( "mine" )
@@ -306,8 +285,8 @@ function EX.hide_raid( r )
 		if k > 0 then
 			local g = math.floor( H.mine.gold[l] * EX.at( EX.ORDERS.zone_mul, r.zone or 1 ) * k )
 			m.gold, m.n = m.gold + g, m.n + k
-			out[#out+1] = TF( "Рудник: +{1} золота ждёт", g )
-		else out[#out+1] = "Рудник: склад полон, забери золото" end
+			out[#out+1] = TF( "Mine: +{1} gold waiting", g )
+		else out[#out+1] = "Mine: the store is full, take the gold" end
 	end
 
 	l = EX.hide_level( "alchemy" )
@@ -319,15 +298,14 @@ function EX.hide_raid( r )
 			if k > 0 then got[m], any = ( got[m] or 0 ) + k, true end
 		end
 		if any then
-			for _, m in ipairs( sorted( got ) ) do out[#out+1] = TF( "Лаборатория: {1} +{2}", EX.mat_name( m ), got[m] ) end
-		else out[#out+1] = "Лаборатория: в баке нет места" end
+			for _, m in ipairs( sorted( got ) ) do out[#out+1] = TF( "Laboratory: {1} +{2}", EX.mat_name( m ), got[m] ) end
+		else out[#out+1] = "Laboratory: the tank is full" end
 	end
 
 	EX.save()
 	return out
 end
 
--- есть ли что забирать: у одного модуля или вообще
 function EX.hide_waiting( id )
 	local h = EX.profile().hide
 	if not h then return false end
@@ -342,39 +320,36 @@ function EX.hide_ready()
 end
 
 function EX.hide_collect( player, id )
-	if not EX.hide_waiting( id ) then return false, "Пока ничего не готово" end
+	if not EX.hide_waiting( id ) then return false, "Nothing is ready yet" end
 	local p, h, note = EX.profile(), data(), nil
 	if id == "forge" then
 		p.keys = ( p.keys or 0 ) + h.forge.ready
-		note = TF( "Ключей получено: {1}", h.forge.ready )
+		note = TF( "Keys received: {1}", h.forge.ready )
 		h.forge.ready = 0
 	elseif id == "mine" then
 		p.gold = EX.get_gold( player ) + h.mine.gold
 		EX.set_gold( player, p.gold )
-		note = TF( "Золота получено: {1}", h.mine.gold )
+		note = TF( "Gold received: {1}", h.mine.gold )
 		h.mine.gold, h.mine.n = 0, 0
 	else
 		local list, n = h.scribe.ready, 0
 		while #list > 0 and stash_room() do
 			local sid = table.remove( list, 1 )
-			-- заклинание отключённого мода тоже отдаём: пропадать не должно
 			p.stash[#p.stash+1] = EX.action( sid ) and EX.new_card( sid ) or { kind = "card", id = sid, uses = -1, perm = false, frozen = false, sx = 0, sy = 0 }
 			n = n + 1
 		end
-		if n == 0 then return false, "Сундук полон, освободи место" end
+		if n == 0 then return false, "The stash is full, make some room" end
 		EX.sort_stash()
-		note = #list > 0 and "Сундук полон: остальное подождёт в скриптории" or TF( "Заклинания в сундуке: {1}", n )
+		note = #list > 0 and "The stash is full: the rest waits in the scriptorium" or TF( "Spells moved to the stash: {1}", n )
 	end
 	EX.save()
 	return true, note
 end
 
------------------------------------------------------------------- разведпост
-
 function EX.hide_reroll( player, zone )
 	local p, z = EX.profile(), EX.ZONES[zone]
-	if EX.hide_level( "lookout" ) < 1 then return false, "Сначала построй разведпост" end
-	if not z or z.arena or zone > ( p.unlocked or 1 ) then return false, "Эту зону разведать нельзя" end
+	if EX.hide_level( "lookout" ) < 1 then return false, "Build the scout post first" end
+	if not z or z.arena or zone > ( p.unlocked or 1 ) then return false, "This zone can't be scouted" end
 	if not p.conds then EX.refresh_board() end
 	local ok, err = EX.pay( player, H.reroll_price )
 	if not ok then return false, err end
@@ -385,7 +360,6 @@ function EX.hide_reroll( player, zone )
 		new = Random( 1, 100 ) <= EX.COND_CHANCE and EX.COND_LIST[Random( 1, #EX.COND_LIST )] or ""
 		if new ~= old then break end
 	end
-	-- на случай, если случай упрямится: берём следующее по списку
 	if new == old then
 		new = EX.COND_LIST[1]
 		if new == old then new = EX.COND_LIST[2] end
@@ -393,10 +367,8 @@ function EX.hide_reroll( player, zone )
 	p.conds[zone] = new
 	EX.save()
 	local c = EX.CONDS[new]
-	return true, TR( z.name ) .. ": " .. TR( c and c.name or "без условия" )
+	return true, TR( z.name ) .. ": " .. TR( c and c.name or "no condition" )
 end
-
------------------------------------------------------------------- объекты на базе
 
 local DIR = "mods/extraction/files/"
 local function mark_of( e )
@@ -406,7 +378,7 @@ local function mark_of( e )
 end
 
 local function hint( e, id, level, ready )
-	EX.set_hint( e, level == 0 and TF( "[E] Построить: {1}", H.mods[id].name ) or TF( ready and "[E] {1}: забрать" or "[E] {1}", H.mods[id].name ) )
+	EX.set_hint( e, level == 0 and TF( "[E] Build: {1}", H.mods[id].name ) or TF( ready and "[E] {1}: collect" or "[E] {1}", H.mods[id].name ) )
 end
 
 local function spawn( id, level, ready )
@@ -428,7 +400,6 @@ local function spawn( id, level, ready )
 	ComponentSetValue2( ic, "name", "hide_" .. id )
 	hint( e, id, level, ready )
 
-	-- значок "готово" покачивается над модулем (второй спрайт, поэтому sprite_id = 1)
 	if ready then
 		EntityAddComponent2( e, "SpriteComponent", { image_file = DIR .. "hide_ready.png", offset_x = 4, offset_y = 40 + level * 13, z_index = 1.1, emissive = true } )
 		EntityAddComponent2( e, "SpriteOffsetAnimatorComponent", { sprite_id = 1, x_amount = 0, x_phase = 0, x_phase_offset = 0, x_speed = 0, y_amount = 2, y_speed = 3 } )
@@ -436,7 +407,6 @@ local function spawn( id, level, ready )
 	return e
 end
 
--- ставит и обновляет модули; зовётся из ensure_base
 function EX.hide_props()
 	if not DoesWorldExistAt( -450, 3300, -70, 3395 ) then return end
 	local have, shop, decor = {}, false, false
@@ -460,6 +430,5 @@ function EX.hide_props()
 		if not have[id] then spawn( id, EX.hide_level( id ), EX.hide_waiting( id ) ) end
 	end
 	if not decor then EntityLoad( DIR .. "entities/hide_decor.xml", -256, H.floor_y ) end
-	-- в новой комнате тоже можно менять посохи
 	if not shop then EntityLoad( DIR .. "entities/hide_workshop.xml", -256, 3380 ) end
 end

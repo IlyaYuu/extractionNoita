@@ -1,6 +1,6 @@
 <Entity tags="ex_raid_prop">
 	<SpriteComponent image_file="data/enemies_gfx/miner.xml" rect_animation="stand" z_index="1" ></SpriteComponent>
 	<LightComponent radius="160" r="120" g="255" b="140" fade_out_time="1" ></LightComponent>
-	<InteractableComponent radius="30" name="wounded" ui_text="[E] Взвалить раненого на спину" ></InteractableComponent>
+	<InteractableComponent radius="30" name="wounded" ui_text="[E] Lift the wounded onto your back" ></InteractableComponent>
 	<LuaComponent script_interacting="mods/extraction/files/raid_interact.lua" execute_every_n_frame="-1" ></LuaComponent>
 </Entity>

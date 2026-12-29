@@ -3,6 +3,6 @@
 	<SpriteComponent image_file="data/items_gfx/heart_extrahp.xml" offset_x="10" offset_y="42" z_index="1.1" ></SpriteComponent>
 	<LightComponent radius="110" r="255" g="150" b="110" offset_y="-28" fade_out_time="1" ></LightComponent>
 	<SpriteOffsetAnimatorComponent sprite_id="1" x_amount="0" x_phase="0" x_phase_offset="0" x_speed="0" y_amount="2" y_speed="2" ></SpriteOffsetAnimatorComponent>
-	<InteractableComponent radius="20" name="upgrade" ui_text="[E] Улучшения" ></InteractableComponent>
+	<InteractableComponent radius="20" name="upgrade" ui_text="[E] Upgrades" ></InteractableComponent>
 	<LuaComponent script_interacting="mods/extraction/files/interact.lua" execute_every_n_frame="-1" ></LuaComponent>
 </Entity>

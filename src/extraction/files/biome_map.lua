@@ -1,4 +1,3 @@
--- Мир - сплошная скала, в которой вырезаны зоны вылазок. База вставляется сценой base.png.
 dofile_once( "mods/extraction/files/config.lua" )
 
 BiomeMapSetSize( 70, 48 )

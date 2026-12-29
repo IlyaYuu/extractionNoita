@@ -1,20 +1,18 @@
--- Раздел «Цепочки»: слева четыре персонажа, справа выбранный. Область 540x228.
 local C, D = UI.C, UI.DIR
-local sel -- id выбранной цепочки
+local sel
 
 local function card( q, x, y )
 	local l, _, hov = UI.hit( "qc" .. q.id, x, y, 150, 55 )
 	UI.panel( x, y, 150, 55, sel == q.id and "card_s" or hov and "card_h" or "card", 40 )
 	UI.img( x + 6, y + 7, q.icon )
 	UI.text( x + 35, y + 8, UI.fit( q.name, 100 ), sel == q.id and C.gold or C.text )
-	UI.text( x + 35, y + 20, q.finished and "пройдено" or TF( "шаг {1} из {2}", q.step, q.total ), q.finished and C.good or C.dim )
+	UI.text( x + 35, y + 20, q.finished and "completed" or TF( "step {1} of {2}", q.step, q.total ), q.finished and C.good or C.dim )
 	UI.bar( x + 8, y + 38, 134, 4, q.finished and 1 or q.have / q.need, ( q.ready or q.finished ) and C.good or C.gold )
-	if not q.finished then UI.text( x + 142, y + 42, TF( "{1} из {2}", q.have, q.need ), q.ready and C.good or C.off, { al = "r" } ) end
+	if not q.finished then UI.text( x + 142, y + 42, TF( "{1} of {2}", q.have, q.need ), q.ready and C.good or C.off, { al = "r" } ) end
 	if q.ready then UI.img( x + 137, y + 6, D .. "dot.png", { c = C.good } ) end
 	if l then sel = q.id; UI.click() end
 end
 
--- ячейка награды 20x20 с подсказкой
 local function reward_cell( key, x, y, r, off )
 	local tip = { { s = r.name, c = r.special and C.gold or C.text } }
 	if r.desc and r.t == "perk" then tip[2] = { s = r.desc, c = C.dim } end
@@ -30,8 +28,8 @@ local function color( r ) return r.t == "spell" and UI.rarity_of( r.lvl )[2] or 
 local function head( q, x, y, w )
 	UI.img( x + 8, y + 8, q.icon, { sx = 2 } )
 	UI.text( x + 64, y + 6, q.name, C.gold, { font = UI.BIG } )
-	UI.text( x + w - 10, y + 9, q.finished and "пройдено" or TF( "шаг {1} из {2}", q.step, q.total ), q.finished and C.good or C.dim, { al = "r" } )
-	UI.para( x + 64, y + 26, w - 74, TF( "«{1}»", q.speech ), C.text, 3 )
+	UI.text( x + w - 10, y + 9, q.finished and "completed" or TF( "step {1} of {2}", q.step, q.total ), q.finished and C.good or C.dim, { al = "r" } )
+	UI.para( x + 64, y + 26, w - 74, TF( "\"{1}\"", q.speech ), C.text, 3 )
 	UI.rect( x + 8, y + 60, w - 16, 1, { 0.30, 0.22, 0.18 }, 1, 36 )
 end
 
@@ -41,12 +39,12 @@ local function steps_line( q, x, y )
 		local sx = x + ( i - 1 ) * 28
 		UI.rect( sx, y + 2, 24, 5, done and C.good or cur and C.gold or { 0.25, 0.20, 0.19 }, 1, 30 )
 		local _, _, hov = UI.hit( "qs" .. q.id .. i, sx, y, 26, 9 )
-		if hov then UI.tip( sx, y, 24, 9, { { s = TF( "Шаг {1}", i ), c = C.gold }, { s = ( done or cur ) and q.goals[i] or "Откроется после предыдущих", c = ( done or cur ) and C.text or C.dim } } ) end
+		if hov then UI.tip( sx, y, 24, 9, { { s = TF( "Step {1}", i ), c = C.gold }, { s = ( done or cur ) and q.goals[i] or "Opens after the previous ones", c = ( done or cur ) and C.text or C.dim } } ) end
 	end
 end
 
 local function finished_view( q, x, y, w )
-	UI.text( x + 10, y + 65, "Цепочка пройдена. Получено:", C.good )
+	UI.text( x + 10, y + 65, "Chain complete. Received:", C.good )
 	local cw = math.floor( ( w - 20 ) / 2 )
 	for i, r in ipairs( q.earned ) do
 		local cx, cy = x + 10 + ( ( i - 1 ) % 2 ) * cw, y + 79 + math.floor( ( i - 1 ) / 2 ) * 24
@@ -59,12 +57,12 @@ local function finished_view( q, x, y, w )
 end
 
 local function active_view( player, q, x, y, w )
-	UI.text( x + 10, y + 64, "Задача", C.dim )
+	UI.text( x + 10, y + 64, "Task", C.dim )
 	UI.para( x + 10, y + 75, w - 20, q.text, q.ready and C.good or C.white, 2 )
 	UI.bar( x + 10, y + 99, w - 100, 5, q.have / q.need, q.ready and C.good or C.gold )
-	UI.text( x + w - 10, y + 96, TF( "{1} из {2}", q.have, q.need ), q.ready and C.good or C.text, { al = "r" } )
+	UI.text( x + w - 10, y + 96, TF( "{1} of {2}", q.have, q.need ), q.ready and C.good or C.text, { al = "r" } )
 
-	UI.text( x + 10, y + 108, "Награда", C.dim )
+	UI.text( x + 10, y + 108, "Reward", C.dim )
 	for i, r in ipairs( q.rewards ) do
 		if i > 2 then break end
 		local ry = y + 119 + ( i - 1 ) * 23
@@ -75,9 +73,8 @@ local function active_view( player, q, x, y, w )
 	UI.rect( x + 8, y + 167, w - 16, 1, { 0.30, 0.22, 0.18 }, 1, 36 )
 
 	steps_line( q, x + 10, y + 172 )
-	-- приманка: что ждёт в конце
 	if q.step < q.total then
-		UI.text( x + 10, y + 184, "В конце цепочки", C.off )
+		UI.text( x + 10, y + 184, "At the end of the chain", C.off )
 		local f = q.final
 		for i, r in ipairs( f ) do
 			if i > 2 then break end
@@ -85,7 +82,7 @@ local function active_view( player, q, x, y, w )
 		end
 		UI.text( x + 14 + math.min( 2, #f ) * 22, y + 202, UI.fit( f[1].short, w - 140 - 14 - math.min( 2, #f ) * 22 ), C.dim )
 	else
-		UI.text( x + 10, y + 184, "Это последний шаг", C.gold )
+		UI.text( x + 10, y + 184, "This is the last step", C.gold )
 	end
 
 	local bring = q.goal.t == "bring"
@@ -93,9 +90,9 @@ local function active_view( player, q, x, y, w )
 	if bring and #q.items > 0 then
 		local names = {}
 		for _, s in ipairs( q.items ) do names[#names+1] = EX.item_name( s.it ) end
-		tip = { { s = TF( "Заберут самые дешёвые: {1}", table.concat( names, ", " ) ) } }
+		tip = { { s = TF( "The cheapest will be taken: {1}", table.concat( names, ", " ) ) } }
 	end
-	if UI.btn( "qclaim", x + w - 126, y + 200, 116, 19, { label = bring and "Отдать" or "Забрать награду", kind = "ok", tip = tip, why = not q.ready and "Задание ещё не выполнено" or nil } ) then
+	if UI.btn( "qclaim", x + w - 126, y + 200, 116, 19, { label = bring and "Hand over" or "Take the reward", kind = "ok", tip = tip, why = not q.ready and "The quest isn't complete yet" or nil } ) then
 		UI.act( function() return EX.quest_claim( player, q.id ) end, "buy" )
 	end
 end

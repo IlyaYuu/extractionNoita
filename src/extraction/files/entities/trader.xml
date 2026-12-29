@@ -3,6 +3,6 @@
 	<SpriteComponent image_file="data/enemies_gfx/wizard_neutral.xml" rect_animation="stand" offset_x="8" offset_y="28" z_index="1.1" ></SpriteComponent>
 	<SpriteComponent image_file="mods/extraction/files/st_trader_front.png" offset_x="21" offset_y="19" z_index="1.0" ></SpriteComponent>
 	<LightComponent radius="140" r="255" g="210" b="130" offset_y="-24" fade_out_time="1" ></LightComponent>
-	<InteractableComponent radius="20" name="shop" ui_text="[E] Торговец" ></InteractableComponent>
+	<InteractableComponent radius="20" name="shop" ui_text="[E] Trader" ></InteractableComponent>
 	<LuaComponent script_interacting="mods/extraction/files/interact.lua" execute_every_n_frame="-1" ></LuaComponent>
 </Entity>

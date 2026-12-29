@@ -82,14 +82,14 @@ You never lose your stash, the gold at your base, or the one item in your pocket
 ## Co-op
 
 > [!IMPORTANT]
-> Co-op is experimental. It has mostly been tested with two copies of the game on a single PC and simulated lag. It hasn't been tried between two separate PCs or through Steam lobbies yet.
+> Co-op is experimental. It has mostly been tested with two copies of the game on a single PC and simulated lag. It hasn't been tried between two separate PCs or through Steam lobbies yet, and three-player games have had very little testing.
 
 Co-op runs on [Quant's Entangled Worlds](https://github.com/IntQuant/noita_entangled_worlds/releases) (tested with version 1.6.8). Everyone needs Entangled Worlds and the same version of this mod.
 
 1. Copy `src/extraction` **and** `src_online/extraction_online` into your `mods` folder.
 2. Start the Entangled Worlds app. The host creates a lobby with **Local health** selected and shares the code with everyone else.
 3. In Noita's **Mods** menu, turn on **Extraction**, **Extraction Online** and **Quant's Entangled Worlds**. You'll need to allow unsafe mods.
-4. Everyone starts a new game in Extraction mode.
+4. Put the wands and potions you're holding into your stash, then everyone starts a new game in Extraction mode. A new game doesn't keep what's in your hands.
 
 **Good to know:**
 
@@ -123,8 +123,6 @@ Bug reports and pull requests are welcome. If something breaks, [open an issue](
 | [`src/extraction`](src/extraction) | The mod. All the balance numbers are in [`files/config.lua`](src/extraction/files/config.lua) |
 | [`src_online/extraction_online`](src_online/extraction_online) | The co-op add-on |
 | [`dev`](dev) | Tests, art generators and translation tools. Start with [`TESTING.md`](dev/TESTING.md) |
-
-Heads up: the code comments are in Russian, and the Russian text in the code doubles as the translation keys.
 
 ## License
 

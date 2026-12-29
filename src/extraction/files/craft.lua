@@ -1,7 +1,3 @@
--- Общий запас заклинаний (сумка + сундук) и слияние
-
--- { it = таблица предмета, e = сущность (только у того, что в сумке), key = постоянный ключ }
--- стартовые заклинания не годятся там, где за них платят (заказы, задания); для крафта - all = true
 function EX.spell_pool( player, all )
 	local r = {}
 	for _, e in ipairs( EX.carried( player ).cards ) do
@@ -14,7 +10,6 @@ function EX.spell_pool( player, all )
 	return r
 end
 
--- для слияния годится всё, в том числе стартовое и вставленное в посохи (у таких есть w - посох)
 function EX.merge_pool( player )
 	local r = EX.spell_pool( player, true )
 	for _, w in ipairs( EX.carried( player ).wands ) do
@@ -27,7 +22,7 @@ end
 
 function EX.pool_remove( player, s )
 	if s.w then
-		EX.wand_fix( s.w ) -- остальные заклинания остаются в своих ячейках
+		EX.wand_fix( s.w )
 		EX.wand_drop( s.w, s.e )
 		return EX.refresh( player )
 	end
@@ -36,7 +31,6 @@ function EX.pool_remove( player, s )
 	for i, it in ipairs( stash ) do if it == s.it then table.remove( stash, i ); return end end
 end
 
--- list - ровно EX.MERGE.count элементов запаса; возвращает уровень результата
 function EX.merge_level( list )
 	local sum = 0
 	for _, s in ipairs( list ) do sum = sum + EX.spell_level( s.it.id ) end
@@ -44,14 +38,14 @@ function EX.merge_level( list )
 end
 
 function EX.merge( player, list )
-	if #list ~= EX.MERGE.count then return false, TF( "Нужно {1} заклинания", EX.MERGE.count ) end
+	if #list ~= EX.MERGE.count then return false, TF( "Needs {1} spells", EX.MERGE.count ) end
 	SetRandomSeed( GameGetFrameNum() % 100003, #EX.profile().stash + EX.profile().raids * 31 )
 	local id, l = EX.spell_of_level( EX.merge_level( list ) )
-	if not id then return false, "Ничего не вышло" end
+	if not id then return false, "Nothing came of it" end
 	for _, s in ipairs( list ) do EX.pool_remove( player, s ) end
 	local it = EX.new_card( id )
 	EX.grant( player, it )
 	EX.event( "merge" )
 	EX.save()
-	return true, TF( "Получено: {1} (уровень {2})", EX.item_name( it ), l ), it
+	return true, TF( "Received: {1} (level {2})", EX.item_name( it ), l ), it
 end

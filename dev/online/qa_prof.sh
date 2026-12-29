@@ -1,4 +1,3 @@
-# Три этапа q_profile в одной копии (пара $1; LATE=true - одиночная брошена посреди вылазки)
 H="$(cd "$(dirname "$0")" && pwd)"; S=${STAND:-$HOME/noita_stand}; export STAND=$S; X=$1; K=$S/${QA:-qa}/prof_keep_$X; mkdir -p $K
 SOLO=1 ROLES=H KEEP="rm -f t${X}H/prof_solo.txt" bash "$H/qa.sh" q_profile 80 $X
 cp $S/t${X}H/save00/mod_settings.bin $S/t${X}H/prof_solo.txt $K/

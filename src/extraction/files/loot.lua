@@ -1,11 +1,6 @@
--- Лут вылазки. Посохи создаёт сама игра (алтари, сундуки, враги), поэтому не правим её списки,
--- а перехватываем готовый посох, лежащий в мире: он рассыпается на заклинания.
-local SEEN = "ex_seen" -- посох уже проверен или был у игрока
+local SEEN = "ex_seen"
 
--- условие текущей вылазки (пустая таблица, если его нет)
 function EX.cond() return EX.CONDS[GlobalsGetValue( "EX_COND", "" )] or {} end
--- настройки вылазки с учётом условия
--- действует ли перк; читается из Globals, поэтому годится и скриптам врагов
 function EX.perk_on( id ) return string.find( "," .. GlobalsGetValue( "EX_PERKS_ON", "" ) .. ",", "," .. id .. ",", 1, true ) ~= nil end
 
 function EX.raid_cfg() return setmetatable( {}, { __index = function( _, k )
@@ -22,10 +17,8 @@ function EX.raid_cfg() return setmetatable( {}, { __index = function( _, k )
 	return v
 end } ) end
 
--- глубина текущей вылазки: 0 - обычная сложность
 function EX.depth() return tonumber( GlobalsGetValue( "EX_DEPTH", "0" ) ) or 0 end
 
--- случайное открытое заклинание уровня lo..hi; skip - таблица id, которые не нужны
 function EX.random_spell( lo, hi, skip )
 	for _ = 1, 30 do
 		local id = GetRandomAction( Random( 1, 1000000 ), Random( 1, 1000000 ), Random( lo, hi ), 0 )
@@ -34,7 +27,6 @@ function EX.random_spell( lo, hi, skip )
 	end
 end
 
--- n обычных заклинаний зоны
 function EX.drop_spells( z, x, y, n )
 	local c = EX.cond()
 	local add = c.lvl_add or 0
@@ -45,7 +37,6 @@ function EX.drop_spells( z, x, y, n )
 	end
 end
 
--- уровень сильного заклинания с учётом условия и глубины
 function EX.strong_lvl( l ) return math.min( 10, l + ( EX.cond().lvl_add or 0 ) + EX.depth() * EX.DEPTH.lvl ) end
 function EX.drop_strong( l, x, y )
 	local id = EX.spell_of_level( EX.strong_lvl( l ) )
@@ -69,7 +60,6 @@ function EX.drop_cache( z, x, y )
 	if Random( 1, 100 ) <= L.cache_wand_chance then EX.drop_wand( z, x + 50, y ) end
 end
 
--- страж хранилища или босс: здоровье из настроек, прибавка за глубину, скрипт смерти
 local function set_hp( e, hp )
 	local dm = EntityGetFirstComponentIncludingDisabled( e, "DamageModelComponent" )
 	if not dm then return end
@@ -101,7 +91,7 @@ function EX.spawn_guard( z, x, y )
 end
 
 function EX.spawn_boss( z, x, y )
-	local e = EntityLoad( "data/entities/animals/boss_limbs/ex_boss.xml", x, y ) -- копия без записи в прогресс игры (init.lua)
+	local e = EntityLoad( "data/entities/animals/boss_limbs/ex_boss.xml", x, y )
 	set_hp( e, z.boss.hp * hp_mul() * guard_mul() )
 	EntityAddTag( e, "ex_guard" )
 	return e

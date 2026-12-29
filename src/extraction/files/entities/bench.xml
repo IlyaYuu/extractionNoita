@@ -1,6 +1,6 @@
 <Entity tags="ex_base,ex_base_v2">
 	<SpriteComponent image_file="mods/extraction/files/st_bench.png" offset_x="21" offset_y="37" z_index="1.2" ></SpriteComponent>
 	<LightComponent radius="110" r="255" g="190" b="110" offset_y="-24" fade_out_time="1" ></LightComponent>
-	<InteractableComponent radius="20" name="bench" ui_text="[E] Верстак: улучшить посох" ></InteractableComponent>
+	<InteractableComponent radius="20" name="bench" ui_text="[E] Workbench: upgrade a wand" ></InteractableComponent>
 	<LuaComponent script_interacting="mods/extraction/files/interact.lua" execute_every_n_frame="-1" ></LuaComponent>
 </Entity>

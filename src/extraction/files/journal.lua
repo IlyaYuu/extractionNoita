@@ -1,10 +1,7 @@
--- Журнал: рекорды и коллекция найденных заклинаний
-
 function EX.stat( k, n ) local s = EX.profile().stats; s[k] = ( s[k] or 0 ) + n end
 
-local cache -- { сколько собрано, список id }: пересчитывается, когда могло измениться
+local cache
 
--- при удачной эвакуации, loot - вынесенное золото
 function EX.raid_stats( loot )
 	local s, t = EX.profile().stats, EX.total_time()
 	EX.stat( "kills", EX.N( "KILLS" ) )
@@ -20,7 +17,6 @@ local function note( it )
 	elseif it.kind == "wand" then for _, c in ipairs( it.cards ) do seen[c.id] = true end end
 end
 
--- заклинание засчитывается, когда оказалось на базе: в сундуке, кармане или при себе
 function EX.collect( player )
 	local p, c = EX.profile(), EX.carried( player )
 	for _, it in ipairs( p.stash ) do note( it ) end
@@ -31,7 +27,6 @@ function EX.collect( player )
 	cache = nil
 end
 
--- сколько собрано и сколько всего (считаем только открытые в этой игре и уже найденные)
 function EX.collection()
 	if cache then return cache[1], cache[2] end
 	local seen, n, list = EX.profile().seen, 0, {}
@@ -46,14 +41,14 @@ function EX.collection()
 end
 
 function EX.prize_text( z )
-	if z.gold then return TF( "{1} золота", z.gold ) elseif z.keys then return EX.plural( z.keys, "ключ", "ключа", "ключей" ) end
-	return TF( "заклинание уровня {1}", z.spell )
+	if z.gold then return TF( "{1} gold", z.gold ) elseif z.keys then return EX.plural( z.keys, "key|keys" ) end
+	return TF( "level {1} spell", z.spell )
 end
 
 function EX.claim_prize( player )
 	local p = EX.profile()
 	local z = EX.COLLECTION[p.prizes + 1]
-	if not z or EX.collection() < z.n then return false, "Собери больше заклинаний" end
+	if not z or EX.collection() < z.n then return false, "Collect more spells" end
 	p.prizes = p.prizes + 1
 	local text = EX.prize_text( z )
 	if z.gold then
@@ -66,5 +61,5 @@ function EX.claim_prize( player )
 		if id then local it = EX.new_card( id ); EX.grant( player, it ); text = EX.item_name( it ) end
 	end
 	EX.save()
-	return true, TF( "Награда: {1}", text )
+	return true, TF( "Reward: {1}", text )
 end

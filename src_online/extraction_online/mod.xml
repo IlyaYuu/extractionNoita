@@ -1,6 +1,6 @@
 <Mod
 	name="Extraction Online"
-	description="Co-op for Extraction. Needs two more mods: Extraction and Quant's Entangled Worlds. Does nothing without them. // Кооператив для Extraction. Нужны ещё два мода: Extraction и Quant's Entangled Worlds. Без них ничего не делает."
+	description="Co-op for Extraction. Needs two more mods: Extraction and Quant's Entangled Worlds. Does nothing without them."
 	request_no_api_restrictions="0"
 	is_game_mode="0"
 	>

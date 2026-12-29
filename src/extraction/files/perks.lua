@@ -1,11 +1,9 @@
--- Временные перки. Источник правды - профиль: p.perks = { { id, left }, ... }.
--- На игроке они помечены тегом ex_perk, поэтому чужие перки (из других модов) не трогаем.
 dofile_once( "data/scripts/perks/perk.lua" )
 
 local TAG = "ex_perk"
 local cfg_by_id = {}
 for _, c in ipairs( EX.PERKS.list ) do cfg_by_id[c.id] = c end
-do -- перки других модов: берём те, что умеют сниматься; значки у них лежат в папке мода
+do
 	local skip = {}
 	for _, id in ipairs( EX.PERKS.skip ) do skip[id] = true end
 	for _, d in ipairs( perk_list ) do
@@ -27,7 +25,6 @@ function EX.active_perk( id )
 	for i, a in ipairs( EX.profile().perks ) do if a.id == id then return a, i end end
 end
 
--- множитель здоровья от перков (их собственные функции max_hp мы перезаписываем)
 function EX.perk_hp( hp )
 	local fix
 	for _, a in ipairs( EX.profile().perks ) do
@@ -56,8 +53,6 @@ local function apply( player, id )
 		EntityAddTag( ui, TAG )
 		return
 	end
-	-- Повторяет perk_pickup из игры. Её саму не зовём: её подменяют моды (gkbrkn_noita),
-	-- и она открывает перк в прогрессе игры, а купленный на базе открывать не должен.
 	for _, name in ipairs( { d.game_effect or "", d.game_effect2 or "" } ) do
 		if name ~= "" then
 			local c = GetGameEffectLoadTo( player, name, true )
@@ -78,7 +73,6 @@ local function apply( player, id )
 end
 
 local function strip( player, ids )
-	-- сначала собственная отмена перка: ей нужны компоненты, которые мы уберём ниже
 	for _, id in ipairs( ids ) do
 		local d = not EX.OWN_PERKS[id] and EX.perk_data( id )
 		if d and d.func_remove then d.func_remove( player ) end
@@ -99,7 +93,6 @@ local function strip( player, ids )
 	end
 end
 
--- приводит игрока в соответствие с профилем; EX_PERKS_ON - что наложено сейчас в этом забеге
 function EX.sync_perks( player )
 	local want = {}
 	for _, a in ipairs( EX.profile().perks ) do
@@ -118,16 +111,15 @@ function EX.sync_perks( player )
 	EX.set_health( player, true )
 end
 
--- можно ли купить; причина отказа вторым значением
 function EX.perk_slots() return EX.PERKS.max_active + ( EX.boon( "perk_slot" ) and 1 or 0 ) end
 function EX.perk_offer( id )
 	local a = EX.active_perk( id )
 	if a then
-		if a.left >= EX.PERKS.raids then return false, "Уже действует" end
+		if a.left >= EX.PERKS.raids then return false, "Already active" end
 		return true
 	end
-	if GameHasFlagRun( pickup_flag( id ) ) then return false, "Уже есть от другого мода" end
-	if #EX.profile().perks >= EX.perk_slots() then return false, TF( "Больше {1} перков сразу нельзя", EX.perk_slots() ) end
+	if GameHasFlagRun( pickup_flag( id ) ) then return false, "Already granted by another mod" end
+	if #EX.profile().perks >= EX.perk_slots() then return false, TF( "You can't have more than {1} perks at once", EX.perk_slots() ) end
 	return true
 end
 
@@ -143,7 +135,6 @@ function EX.buy_perk( player, id )
 	return true
 end
 
--- после удачной вылазки: минус одна, закончившиеся убираем. Возвращает имена закончившихся.
 function EX.spend_perks()
 	local p, keep, gone = EX.profile(), {}, {}
 	for _, a in ipairs( p.perks ) do

@@ -1,6 +1,6 @@
 <Entity tags="ex_base,ex_base_v2">
 	<SpriteComponent image_file="mods/extraction/files/st_orders.png" offset_x="21" offset_y="40" z_index="1.2" ></SpriteComponent>
 	<LightComponent radius="100" r="230" g="210" b="160" offset_y="-26" fade_out_time="1" ></LightComponent>
-	<InteractableComponent radius="20" name="orders" ui_text="[E] Заказы" ></InteractableComponent>
+	<InteractableComponent radius="20" name="orders" ui_text="[E] Orders" ></InteractableComponent>
 	<LuaComponent script_interacting="mods/extraction/files/interact.lua" execute_every_n_frame="-1" ></LuaComponent>
 </Entity>

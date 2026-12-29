@@ -1,28 +1,22 @@
--- Общая вылазка по сети. Дописывается последним файлом Extraction и оборачивает его функции; сам Extraction о сети не знает.
--- Правила: мир и точки вылазки у всех одни, прогресс, золото и вещи у каждого свои. Хост решает спорное (кому достался тайник)
--- и меняет мир в два шага: сначала все убирают старое (prep), потом все строят новое (go).
 local G, S, N = EX.G, EX.S, EX.N
 local KEY_Y, KEY_N = 28, 17
-local CALL_TIME = 20 * 60         -- сколько кадров ждать ответа на приглашение
-local NEAR = 700                  -- игроки ближе этого считаются одной группой
+local CALL_TIME = 20 * 60
+local NEAR = 700
 local net = { peers = {}, beat = {}, own = {}, wait = {} }
-EX.net = net -- для проверок
+EX.net = net
 
------------------------------------------------------------------- надписи
 do
 	local words, lang = nil, nil
 	local tr = TR
 	function TR( s )
 		if lang ~= EX.lang then
-			lang, words = EX.lang, {}
 			local f = "mods/extraction_online/files/lang/" .. EX.lang .. ".lua"
-			if EX.lang ~= "ru" then words = dofile( ModDoesFileExist( f ) and f or "mods/extraction_online/files/lang/en.lua" ) or {} end
+			lang, words = EX.lang, EX.lang ~= "en" and dofile( f ) or {}
 		end
 		return type( s ) == "string" and words[s] or tr( s )
 	end
 end
 
------------------------------------------------------------------- связь
 local function cross( name, ... )
 	local r = { pcall( CrossCall, name, ... ) }
 	if r[1] then return unpack( r, 2 ) end
@@ -38,13 +32,11 @@ local function refresh()
 end
 local function name_of( id ) return net.peers[id] and net.peers[id].name or "?" end
 local function each_other( f ) for id, p in pairs( net.peers ) do if id ~= net.me then f( id, p, net.beat[id] or {} ) end end end
--- молчит дольше пяти секунд: игра зависла или связь пропала, ждать его незачем. Кто ещё ни разу не ответил, тот загружается
 local function silent( b ) return b.at ~= nil and GameGetFrameNum() - b.at > 300 end
 
 local on = {}
 local function handle( from, t ) if on[t.t] then on[t.t]( from, t ) end end
 local function send( t ) cross( "ex_net_send", "T" .. EX.serialize( t ) ) end
--- всем, включая себя
 local function deliver( t ) send( t ); handle( net.me, t ) end
 
 function EX.net_own( e )
@@ -57,14 +49,12 @@ end
 local function my_state() return EX.state() end
 local function in_raid( b ) return b.st == "raid" and b.w == net.world and not silent( b ) end
 local function going_in( b ) return b.st == "travel" and b.next == "raid" and b.w == net.world and not silent( b ) end
--- тело игрока; превращённого возвращаем в его облик
 local function body()
 	local p = EX.player()
 	if not p then cross( "ex_net_unpoly" ); p = EX.player() end
 	return p
 end
 
--- рядом есть другой игрок вылазки с меньшим номером: врагов на группу зовёт он
 function EX.net_quiet()
 	if not net.on then return false end
 	local x, y = EntityGetTransform( EX.player() )
@@ -78,7 +68,6 @@ function EX.net_quiet()
 	return quiet
 end
 
------------------------------------------------------------------- кому достанется: fn( мне ли, кому ) вызывается один раз, когда хост решил
 local function claim( key, fn )
 	if not net.on then return fn( true, "" ) end
 	if net.own[key] then return fn( net.own[key] == net.me, net.own[key] ) end
@@ -92,7 +81,6 @@ function on.claim( from, t )
 	S( "NET_OWN", EX.serialize( net.own ) )
 	deliver( { t = "grant", w = net.world, key = t.key, to = net.own[t.key] } )
 end
--- хост мог перезапустить игру и не услышать
 local function retry_claims()
 	for key, w in pairs( net.wait ) do
 		if GameGetFrameNum() - w.at > 180 then w.at = GameGetFrameNum(); send( { t = "claim", w = net.world, key = key } ) end
@@ -107,7 +95,6 @@ function on.grant( _, t )
 	if t.key == "locked" or t.key == "wounded" then if t.to ~= net.me then EX.net_gone( t.key ) end end
 end
 
------------------------------------------------------------------- добыча: содержимое точки создаёт один, остальные получают его по сети
 for _, f in ipairs( { "drop_spells", "drop_strong", "drop_wand" } ) do
 	local old = EX[f]
 	EX[f] = function( ... ) if not EX.net_mute then return old( ... ) end end
@@ -123,17 +110,14 @@ local function once( f, prefix )
 	end
 end
 
--- Постоянный номер врага в сети: не меняется, когда врага начинает вести другой игрок (сам враг при этом создаётся заново,
--- и всё, что мы к нему добавили, может пропасть). По номеру стража узнают все: он рассылается вместе с состоянием.
 local function gid( e )
 	for _, v in ipairs( EntityGetComponentIncludingDisabled( e, "VariableStorageComponent" ) or {} ) do
 		if ComponentGetValue2( v, "name" ) == "ew_gid_lid" then return ComponentGetValue2( v, "value_string" ) end
 	end
 end
--- страж, пришедший по сети: те же свойства, что в EX.spawn_guard
 local function set_guard( g )
 	net.guard = g
-	S( "NET_GUARD", g and not EX.zone().arena and g or "" ) -- его читает enemy_death_patch.lua
+	S( "NET_GUARD", g and not EX.zone().arena and g or "" )
 end
 function on.guard( _, t ) if t.w == net.world then net.fresh = nil; set_guard( t.gid ) end end
 local function dress_guard( e, z )
@@ -150,7 +134,6 @@ local function dress_guard( e, z )
 	EntityAddComponent2( e, "LightComponent", { radius = 120, r = 255, g = 60, b = 60 } )
 	EntityAddComponent2( e, "LuaComponent", { script_death = "mods/extraction/files/vault_death.lua", execute_every_n_frame = -1 } )
 end
--- Сетевой номер появляется у стража через кадр, а уже через 16 кадров его может начать вести другой игрок, поэтому ловим номер сразу
 for _, f in ipairs( { "spawn_guard", "spawn_boss" } ) do
 	local old = EX[f]
 	EX[f] = function( ... ) local e = old( ... ); net.fresh = e; set_guard( nil ); return e end
@@ -158,7 +141,6 @@ end
 net.make_guard, net.make_boss = EX.spawn_guard, EX.spawn_boss
 once( "drop_cache", "cache" ); once( "spawn_guard", "guard" ); once( "spawn_boss", "boss" ); once( "open_vault", "vault" )
 
--- чужой запертый тайник или раненый: убрать у себя
 function EX.net_gone( kind )
 	if kind == "locked" then S( "LOCKED", "open" ) end
 	for _, st in ipairs( EX.sites() ) do if st.t == kind then st.gone, st.done = true, true end end
@@ -198,7 +180,7 @@ function EX.tick_events( player )
 		if can then
 			S( "USE", "" )
 			claim( kind, function( mine, who )
-				if mine then S( "USE", use ) else GamePrint( TF( kind == "locked" and "Тайник уже открыл игрок {1}" or "Раненого уже несёт игрок {1}", name_of( who ) ) ) end
+				if mine then S( "USE", use ) else GamePrint( TF( kind == "locked" and "Cache already opened by {1}" or "{1} is already carrying the wounded", name_of( who ) ) ) end
 			end )
 		end
 	end
@@ -218,7 +200,6 @@ function EX.tick_events_slow( player, z, t )
 	EX.net_mute = nil
 end
 
--- посохи и враги. Как в loot.lua, но чужое не трогаем, а надбавку здоровья за глубину ставит net.lua в миг появления врага.
 local SEEN = "ex_seen"
 local tick_loot = EX.tick_loot
 function EX.tick_loot( player )
@@ -249,7 +230,6 @@ function EX.tick_loot( player )
 	end
 end
 
--- страж или босс погиб у одного - знают все в вылазке
 local function watch( key )
 	local v = G( key )
 	if v == "dead" and net["said_" .. key] ~= net.world then
@@ -262,8 +242,6 @@ function on.fell( _, t )
 	net["said_" .. t.key] = net.world
 	if G( t.key ) == "" then S( t.key, "dead" ) end
 end
-
------------------------------------------------------------------- план вылазки составляет тот, кто позвал
 
 local function make_plan( kind, index, depth, cond, members )
 	local z, p = EX.ZONES[index], EX.profile()
@@ -286,13 +264,11 @@ local function make_plan( kind, index, depth, cond, members )
 	return { kind = kind, seed = seed, index = index, depth = depth, cond = cond, start = start, sites = sites, members = members, event = G( "EVENT" ), meteor = N( "METEOR_AT" ) }
 end
 
--- отпустить игрока в точку; дальше работает обычный tick_travel
 local function travel( x, y, next_state )
 	S( "TX", x ); S( "TY", y ); S( "NEXT", next_state ); S( "WAIT", 0 ); S( "OKAY", 0 )
 	S( "STATE", "travel" )
 end
 
--- личное состояние уровня
 local function level_globals( plan )
 	S( "ZONE", plan.index ); S( "PANEL", "" ); S( "TIME", 0 ); S( "PROGRESS", 0 ); S( "COND", plan.cond ); S( "VAULT", "" ); S( "DEPTH", plan.depth )
 	S( "WAVES", 0 ); S( "HUNTERS", 0 ); S( "EXWAVE", 0 ); S( "GOODS", "" ); S( "EVENT", plan.event ); S( "METEOR_AT", plan.meteor )
@@ -316,7 +292,6 @@ local function build_world( plan )
 	for _, st in ipairs( plan.sites ) do room( st.x, st.y ) end
 end
 
--- личные сборы: то же, что в EX.launch
 local function pack_up( player, index )
 	local p = EX.profile()
 	p.gold = math.max( 0, EX.get_gold( player ) - EX.ZONES[index].fee )
@@ -329,7 +304,6 @@ local function pack_up( player, index )
 	EX.reset_descent()
 end
 
--- личная часть спуска: то же, что в EX.descend
 local function go_down( player )
 	EX.set_gold( player, math.floor( EX.get_gold( player ) * ( EX.cond().gold_mul or 1 ) ) )
 	EX.close_level()
@@ -337,14 +311,10 @@ local function go_down( player )
 	EX.clear_level( player )
 end
 
------------------------------------------------------------------- смена мира: prep -> ready -> go
-
--- мир меняется, а игрок ещё в вылазке (был без связи): вылазка закрывается без наград, вещи остаются при нём
 local function left_behind()
 	local p, player = EX.profile(), EX.player()
 	if not p.in_raid or not player then return end
 	p.in_raid, p.insured = false, nil
-	-- в вылазке кошелёк считает только найденное, а золото базы лежит в профиле
 	p.gold = p.gold + EX.get_gold( player )
 	EX.set_gold( player, p.gold )
 	p.keys = ( p.keys or 0 ) + N( "KEYS" )
@@ -353,7 +323,7 @@ local function left_behind()
 	S( "KEYS", 0 ); S( "SITES", "" ); S( "PROGRESS", 0 ); S( "TIME", 0 ); S( "COND", "" ); S( "DEPTH", 0 )
 	EX.reset_descent()
 	EX.save()
-	GamePrintImportant( "Отряд ушёл без тебя", "Ты на базе, вещи остались при тебе" )
+	GamePrintImportant( "The squad left without you", "You're at the base, your items are still with you" )
 end
 
 function on.prep( _, t )
@@ -371,7 +341,6 @@ function on.prep( _, t )
 	if going and plan.kind == "raid" then pack_up( player, plan.index )
 	elseif going then go_down( player )
 	else
-		-- только что догнал отряд, а тот уже ушёл глубже (сообщения разминулись): вход отменяется, плата возвращается
 		local j = net.joined
 		if j and p.in_raid and j.w == net.world and GameGetFrameNum() - j.at < 900 then
 			p.gold = p.gold + j.fee
@@ -386,12 +355,10 @@ function on.prep( _, t )
 	net.prep = { id = t.id, before = before, plan = plan, going = going, at = GameGetFrameNum(), ready = net.early and net.early.id == t.id and net.early.ready or {} }
 	net.early = nil
 end
--- «готов» может прийти раньше самого prep, если зовёт не хост
 function on.ready( from, t )
 	if net.prep and net.prep.id == t.id then net.prep.ready[from] = true
 	else net.early = net.early and net.early.id == t.id and net.early or { id = t.id, ready = {} }; net.early.ready[from] = true end
 end
--- смена мира не состоялась: все возвращаются на базу, вылазку закроет close_stray
 function on.abort( _, t )
 	if net.later and net.later.t.id == t.id then net.later = nil end
 	if not net.prep or net.prep.id ~= t.id then return end
@@ -404,7 +371,6 @@ function on.abort( _, t )
 	end
 	travel( EX.BASE.spawn_x, EX.BASE.y, "base" )
 end
--- на базе открытой вылазки быть не может: иначе база запишет пустой кошелёк вместо своего золота
 local function close_stray()
 	if my_state() == "base" and not net.prep and EX.profile().in_raid then left_behind() end
 end
@@ -424,7 +390,7 @@ end
 function on.go( _, t )
 	local pr = net.prep
 	net.prep, net.later = nil, nil
-	if not body() then return end -- мир попросит on.need
+	if not body() then return end
 	if not pr then left_behind(); EX.sweep_floor() end
 	cross( "ex_net_clean" )
 	enter( t.w, t.plan, pr and pr.going or false )
@@ -433,7 +399,7 @@ end
 local function tick_prep()
 	local pr = net.prep
 	if not pr then return end
-	S( "WAIT", 0 ) -- стоим на месте, пока хост не скажет строить мир
+	S( "WAIT", 0 )
 	local dt = GameGetFrameNum() - pr.at
 	if dt == 6 then deliver( { t = "ready", id = pr.id } ) end
 	if net.is_host and dt > 6 then
@@ -443,11 +409,9 @@ local function tick_prep()
 			cross( "ex_net_reset", net.world + 1 )
 			deliver( { t = "go", w = net.world + 1, plan = pr.plan } )
 		end
-	elseif dt > 900 then deliver( { t = "abort", id = pr.id } ) end -- хост пропал
+	elseif dt > 900 then deliver( { t = "abort", id = pr.id } ) end
 end
 
--- опоздавший к смене мира (только что вошёл или был без связи) просит план у хоста
--- Хост, начавший новую игру, наоборот, узнаёт мир у того, кто в нём остался (to).
 function on.need( from, t )
 	if ( t.to and t.to ~= net.me ) or not t.to and not net.is_host or net.prep or not net.plan then return end
 	send( { t = "world", to = from, w = net.world, plan = net.plan, own = net.own } )
@@ -462,11 +426,8 @@ function on.world( _, t )
 	S( "NET_OWN", EX.serialize( net.own ) )
 end
 
------------------------------------------------------------------- приглашение: вылазка или спуск
-
 local function voters( kind )
 	local r = {}
-	-- на вылазку ждём ответа ото всех, кто не в ней: только что вернувшийся или ещё загружающийся тоже ответит
 	each_other( function( id, _, b )
 		local inside = in_raid( b ) or going_in( b )
 		if kind == "raid" and not inside and not silent( b ) or kind == "down" and inside then r[id] = true end
@@ -477,7 +438,7 @@ local function invite( kind, index, depth, cond )
 	deliver( { t = "call", id = net.me .. GameGetFrameNum(), kind = kind, index = index, depth = depth, cond = cond } )
 end
 function on.call( from, t )
-	if net.prep or net.call and net.call.by < from then return end -- позвали одновременно: у всех побеждает один и тот же
+	if net.prep or net.call and net.call.by < from then return end
 	local st, nxt = my_state(), G( "NEXT" )
 	local inside = st == "raid" or st == "travel" and nxt == "raid"
 	if from ~= net.me and inside ~= ( t.kind == "down" ) then return end
@@ -488,7 +449,7 @@ function on.vote( from, t ) if net.call and net.call.id == t.id then net.call.vo
 function on.cancel( from, t )
 	if not net.call or net.call.id ~= t.id then return end
 	net.call = nil
-	GamePrint( TF( "Сбор отменён: {1}", name_of( t.who or from ) ) )
+	GamePrint( TF( "Gathering cancelled: {1}", name_of( t.who or from ) ) )
 end
 
 local function tick_call()
@@ -518,25 +479,22 @@ local function tick_call()
 	deliver( { t = "prep", id = c.id, w = net.world, plan = make_plan( c.kind, c.index, c.depth, c.cond, members ) } )
 end
 
--- ответ на приглашение
 function EX.net_answer( ok )
 	local c = net.call
 	if not c or c.by == net.me or not EX.player() then return end
-	if ok and c.kind == "raid" and EX.get_gold( EX.player() ) < EX.ZONES[c.index].fee then return GamePrint( "Не хватает золота" ) end
+	if ok and c.kind == "raid" and EX.get_gold( EX.player() ) < EX.ZONES[c.index].fee then return GamePrint( "Not enough gold" ) end
 	deliver( { t = "vote", id = c.id, ok = ok } )
 end
 
--- идёт ли уже вылазка в этом мире
 local function raid_on()
 	local r
 	each_other( function( id, _, b ) if in_raid( b ) or going_in( b ) then r = b end end )
 	return r
 end
 
--- зайти в уже идущую вылазку, если ещё не был в ней
 local function join( player )
 	local plan, b = net.plan, raid_on()
-	if EX.get_gold( player ) < EX.ZONES[plan.index].fee then return false, "Не хватает золота" end
+	if EX.get_gold( player ) < EX.ZONES[plan.index].fee then return false, "Not enough gold" end
 	local p = EX.profile()
 	net.joined = { at = GameGetFrameNum(), w = net.world, fee = EX.ZONES[plan.index].fee, raids = p.raids, buyback = p.buyback, restock = p.restock }
 	pack_up( player, plan.index )
@@ -546,7 +504,7 @@ local function join( player )
 	S( "NET_WENT", net.world )
 	travel( plan.start.x, plan.start.y - 8, "raid" )
 	EX.set_health( player, true )
-	net.send_beat( true ) -- отряд сразу знает, что его догоняют, и не спустится без нас
+	net.send_beat( true )
 	return true
 end
 function EX.net_can_join() return net.on and net.plan and net.plan.kind == "raid" and raid_on() ~= nil and N( "NET_WENT" ) ~= net.world end
@@ -556,11 +514,11 @@ function EX.launch( player, index )
 	if not net.on then return launch( player, index ) end
 	if net.prep then return false end
 	if EX.net_can_join() then return join( player ) end
-	if raid_on() then return false, "Напарники ещё в вылазке, дождись их" end
-	if net.call then return false, "Уже идёт сбор отряда" end
+	if raid_on() then return false, "Teammates are still raiding, wait for them" end
+	if net.call then return false, "A squad is already gathering" end
 	local z, p = EX.ZONES[index], EX.profile()
-	if index > p.unlocked then return false, TF( "Сначала победи стража: {1}", EX.ZONES[p.unlocked].name ) end
-	if EX.get_gold( player ) < z.fee then return false, "Не хватает золота" end
+	if index > p.unlocked then return false, TF( "Defeat the guard first: {1}", EX.ZONES[p.unlocked].name ) end
+	if EX.get_gold( player ) < z.fee then return false, "Not enough gold" end
 	invite( "raid", index, math.min( p.depth, p.depth_max ), p.conds and p.conds[index] or "" )
 	return true
 end
@@ -573,20 +531,18 @@ function EX.descend( player )
 	if not index then return false end
 	local far
 	each_other( function( id, _, b ) if in_raid( b ) and not b.exit or going_in( b ) then far = id end end )
-	if far then GamePrint( TF( "Спуститься можно только вместе. Ждём у портала: {1}", name_of( far ) ) ); return false end
+	if far then GamePrint( TF( "You can only descend together. Missing at the portal: {1}", name_of( far ) ) ); return false end
 	invite( "down", index, depth )
 	return false
 end
-
------------------------------------------------------------------- возвращение и смерть
 
 local extract = EX.extract
 function EX.extract( player )
 	extract( player )
 	if net.on then send( { t = "out" } ) end
 end
-function on.out( from ) GamePrint( TF( "{1} эвакуируется", name_of( from ) ) ) end
-function on.died( from ) GamePrintImportant( TF( "{1} погибает", name_of( from ) ), "Вещи остались в могиле до следующей вылазки" ) end
+function on.out( from ) GamePrint( TF( "{1} is extracting", name_of( from ) ) ) end
+function on.died( from ) GamePrintImportant( TF( "{1} died", name_of( from ) ), "Items stay in the grave until the next raid" ) end
 
 local function die( player )
 	S( "NET_DIED", 0 )
@@ -606,16 +562,14 @@ local function die( player )
 	EX.save()
 	EX.sync_perks( player )
 	EX.set_health( player, true )
-	S( "KIT", 1 ) -- стартовый набор выдаст tick_base
+	S( "KIT", 1 )
 	travel( EX.BASE.spawn_x, EX.BASE.y, "base" )
-	GamePrintImportant( "Снаряжение потеряно", note )
+	GamePrintImportant( "Gear lost", note )
 	send( { t = "died" } )
 end
 
------------------------------------------------------------------- кадр
-
-function net.send_beat( sure ) -- sure: дойдёт обязательно и по порядку
-	local p, player = EX.profile(), EX.player() or net.peers[net.me] and net.peers[net.me].e -- превращённый - другая сущность
+function net.send_beat( sure )
+	local p, player = EX.profile(), EX.player() or net.peers[net.me] and net.peers[net.me].e
 	if not player or not EntityGetIsAlive( player ) then return end
 	local dm = EntityGetFirstComponentIncludingDisabled( player, "DamageModelComponent" )
 	local x, y = EntityGetTransform( player )
@@ -655,13 +609,12 @@ end
 net.world = N( "NET_WORLD" )
 net.plan = G( "NET_PLAN" ) ~= "" and EX.deserialize( G( "NET_PLAN" ) ) or nil
 net.own = G( "NET_OWN" ) ~= "" and EX.deserialize( G( "NET_OWN" ) ) or {}
-if ModSettingGet( "extraction_online.copied" ) then -- копия одиночного прогресса: брошенной вылазки в ней быть не должно
+if ModSettingGet( "extraction_online.copied" ) then
 	ModSettingRemove( "extraction_online.copied" )
 	EX.profile().in_raid = false
 	EX.save()
 end
 
--- Страж или босс исчез, не погибнув (редко, но тогда хранилище не открыть): если его пять секунд не видит никто, ставим снова, один раз
 local function find_guard()
 	local z = EX.zone()
 	local kind, key = z.arena and "boss" or "vault", z.arena and "BOSS" or "VAULT"
@@ -670,7 +623,6 @@ local function find_guard()
 	local seen = #( EntityGetWithTag( "ex_guard" ) or {} ) > 0
 	each_other( function( _, _, b ) if in_raid( b ) and b.sees then seen = true end end )
 	local x, y = EntityGetTransform( EX.player() )
-	-- заявка на самого стража ещё не решена (хост молчит) - значит, он и не появлялся
 	local first = site and kind .. math.floor( site.x ) .. "_" .. math.floor( z.arena and site.y or site.y - 12 )
 	first = first and string.gsub( first, "^vault", "guard" )
 	if not site or not net.own[first] or net.wait[first] or seen or G( key ) ~= "" or net.own.again or EX.dist( x, y, site.x, site.y ) > 400 then net.alone = 0; return end
@@ -689,7 +641,7 @@ local function net_tick()
 	if f % 10 == 0 or not net.on then refresh() end
 	if not net.on then return end
 	receive()
-	if net.later then -- смена мира пришла, пока тело ещё не вернулось
+	if net.later then
 		if f - net.later.at > 200 then net.later = nil else on.prep( nil, net.later.t ) end
 	end
 	local player = EX.player()
@@ -712,8 +664,8 @@ local function net_tick()
 	end
 	if not net.warned and f > 300 then
 		net.warned = true
-		if net.mode ~= "local_health" then GamePrintImportant( "Extraction Online", "В настройках прокси выбери режим Local health" ) end
-		if net.share then GamePrintImportant( "Extraction Online", "В настройках прокси выключи общее золото (Share gold)" ) end
+		if net.mode ~= "local_health" then GamePrintImportant( "Extraction Online", "Choose Local health mode in the proxy settings" ) end
+		if net.share then GamePrintImportant( "Extraction Online", "Turn off Share gold in the proxy settings" ) end
 	end
 end
 
@@ -722,8 +674,6 @@ function EX.tick()
 	net_tick()
 	return tick()
 end
-
------------------------------------------------------------------- экран
 
 local C = UI.C
 local function hud_squad()
@@ -734,10 +684,10 @@ local function hud_squad()
 		if in_raid( b ) and my_state() == "raid" and EntityGetIsAlive( p.e ) then
 			local x, y = EntityGetTransform( p.e )
 			r.dx, r.dy = x - px, y - py
-			r.s = b.exit and "у портала" or TF( "{1} м", math.floor( EX.dist( x, y, px, py ) / 10 ) )
+			r.s = b.exit and "at portal" or TF( "{1} m", math.floor( EX.dist( x, y, px, py ) / 10 ) )
 			r.c = b.exit and C.good or C.text
 		else
-			r.s = silent( b ) and "нет связи" or b.st == "raid" and "в вылазке" or b.st == "base" and "на базе" or "в пути"
+			r.s = silent( b ) and "no signal" or b.st == "raid" and "raiding" or b.st == "base" and "at base" or "loading"
 			r.c = C.dim
 		end
 		rows[#rows+1] = r
@@ -759,19 +709,19 @@ local function hud_call()
 	local c = net.call
 	if not c then return end
 	local left = math.max( 0, math.ceil( ( c.till - GameGetFrameNum() ) / 60 ) )
-	local where = TR( EX.ZONES[c.index].name ) .. ( c.depth > 0 and TF( ", глубина {1}", c.depth ) or "" ) .. ( EX.CONDS[c.cond or ""] and " - " .. TR( EX.CONDS[c.cond].name ) or "" )
+	local where = TR( EX.ZONES[c.index].name ) .. ( c.depth > 0 and TF( ", depth {1}", c.depth ) or "" ) .. ( EX.CONDS[c.cond or ""] and " - " .. TR( EX.CONDS[c.cond].name ) or "" )
 	local a, b, col
 	if c.by == net.me then
 		local yes, n = 1, 1
 		for id in pairs( voters( c.kind ) ) do n = n + 1; if c.votes[id] then yes = yes + 1 end end
-		a, b, col = TF( "Собираем отряд: {1}", where ), TF( "Готовы: {1} из {2},  ещё {3} с,  N - отменить", yes, n, left ), C.dim
+		a, b, col = TF( "Gathering squad: {1}", where ), TF( "Ready: {1} of {2},  {3} s left,  N - cancel", yes, n, left ), C.dim
 	else
-		a = TF( c.kind == "raid" and "{1} зовёт в вылазку: {2}" or "{1} зовёт глубже: {2}", name_of( c.by ), where )
-		if c.votes[net.me] == nil then b, col = TF( c.kind == "raid" and "Y - иду,  N - останусь на базе,  ещё {1} с" or "Y - спускаюсь,  N - нет,  ещё {1} с", left ), C.white
-		else b, col = c.votes[net.me] and "Ждём остальных" or "Ты остаёшься", C.dim end
+		a = TF( c.kind == "raid" and "{1} calls you to a raid: {2}" or "{1} calls you deeper: {2}", name_of( c.by ), where )
+		if c.votes[net.me] == nil then b, col = TF( c.kind == "raid" and "Y - join,  N - stay at base,  {1} s left" or "Y - descend,  N - no,  {1} s left", left ), C.white
+		else b, col = c.votes[net.me] and "Waiting for the others" or "You're staying", C.dim end
 	end
 	local fee = c.kind == "raid" and c.by ~= net.me and EX.ZONES[c.index].fee or 0
-	if fee > 0 then a = a .. " (" .. TF( "{1} золота", fee ) .. ")" end
+	if fee > 0 then a = a .. " (" .. TF( "{1} gold", fee ) .. ")" end
 	local w = math.max( UI.tw( a ), UI.tw( b ) ) + 24
 	local x, y = UI.W / 2 - w / 2, my_state() == "raid" and 128 or 5
 	UI.panel( x, y, w, 30, "window", 12 )

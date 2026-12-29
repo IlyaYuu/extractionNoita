@@ -1,4 +1,3 @@
--- Выполняется в отдельном Lua-состоянии врага, поэтому настройки загружаем заново
 dofile_once( "mods/extraction/files/config.lua" )
 dofile_once( "mods/extraction/files/action_index.lua" )
 dofile_once( "mods/extraction/files/loot.lua" )

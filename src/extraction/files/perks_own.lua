@@ -1,17 +1,16 @@
--- Собственные перки режима. Сами эффекты - там, где они работают: loot.lua, raid.lua, events.lua, ui.lua.
 local I, O = "mods/extraction/files/ui/", EX.OWN
 EX.OWN_PERKS = {
-	EX_COMPASS = { ui_name = "Чутьё", ui_icon = I .. "p_compass.png", ui_description = "Стрелки и расстояние до всех целей: хранилище, могила, события, ещё не найденные тайники. Без него с самого начала видны только выходы, а остальное - когда подойдёшь близко." },
-	EX_ESCAPE = { ui_name = "Аварийный выход", ui_icon = I .. "p_escape.png", ui_description = "Когда здоровья остаётся меньше пятой части, портал сам забирает тебя на базу со всеми вещами. Золото из этой вылазки пропадает, перк тратится. От удара, который убивает сразу, не спасёт." },
-	EX_LUCK = { ui_name = "Нюх на заклинания", ui_icon = I .. "p_luck.png", ui_description = "Враги роняют заклинания вдвое чаще, а в каждом тайнике на одно заклинание больше." },
-	EX_REGEN = { ui_name = "Живучесть", ui_icon = I .. "p_regen.png", ui_description = "В вылазке здоровье понемногу восстанавливается: 12 HP в минуту." },
-	EX_GUARD = { ui_name = "Слабое место", ui_icon = I .. "p_guard.png", ui_description = "У стражей хранилищ и у босса на треть меньше здоровья." },
-	EX_QUICK = { ui_name = "Быстрый портал", ui_icon = I .. "p_quick.png", ui_description = "" },
-	EX_QUIET = { ui_name = "Тихий шаг", ui_icon = I .. "p_quiet.png", ui_description = "Тревога начинается в полтора раза позже, охотник тоже." },
-	EX_PICK = { ui_name = "Отмычка", ui_icon = I .. "p_pick.png", ui_description = "Раз за вылазку открывает запертый тайник без ключа." },
+	EX_COMPASS = { ui_name = "Intuition", ui_icon = I .. "p_compass.png", ui_description = "Arrows and distances to every target: the vault, your grave, events, caches not yet found. Without it only the exits are visible from the start, and the rest appears when you get close." },
+	EX_ESCAPE = { ui_name = "Emergency exit", ui_icon = I .. "p_escape.png", ui_description = "When your health drops below a fifth, the portal takes you back to base with all your items. The gold from this raid is lost and the perk is spent. It won't save you from a hit that kills outright." },
+	EX_LUCK = { ui_name = "Nose for spells", ui_icon = I .. "p_luck.png", ui_description = "Enemies drop spells twice as often, and every cache holds one more spell." },
+	EX_REGEN = { ui_name = "Vitality", ui_icon = I .. "p_regen.png", ui_description = "Health slowly regenerates during a raid: 12 HP per minute." },
+	EX_GUARD = { ui_name = "Weak spot", ui_icon = I .. "p_guard.png", ui_description = "Vault guards and the boss have a third less health." },
+	EX_QUICK = { ui_name = "Quick portal", ui_icon = I .. "p_quick.png", ui_description = "" },
+	EX_QUIET = { ui_name = "Quiet step", ui_icon = I .. "p_quiet.png", ui_description = "The alarm starts one and a half times later, and so does the hunter." },
+	EX_PICK = { ui_name = "Lockpick", ui_icon = I .. "p_pick.png", ui_description = "Opens a locked cache without a key once per raid." },
 }
 for id, d in pairs( EX.OWN_PERKS ) do d.id = id end
-local function numbers() EX.OWN_PERKS.EX_QUICK.ui_description = TF( "Эвакуация занимает {1} секунд вместо {2}.", O.quick_time, EX.RAID.extract_time ) end
+local function numbers() EX.OWN_PERKS.EX_QUICK.ui_description = TF( "Extraction takes {1} seconds instead of {2}.", O.quick_time, EX.RAID.extract_time ) end
 EX.on_lang[#EX.on_lang+1] = numbers
 numbers()
 
@@ -20,7 +19,6 @@ function EX.has_perk( id )
 	return false
 end
 
--- раз в секунду в вылазке; true - вылазка закончилась
 function EX.tick_own_perks( player, t )
 	local dm = EntityGetFirstComponentIncludingDisabled( player, "DamageModelComponent" )
 	if not dm then return end
@@ -30,7 +28,6 @@ function EX.tick_own_perks( player, t )
 	end
 end
 
--- каждый кадр: удар может пройти в любой момент
 function EX.tick_escape( player )
 	if not EX.has_perk( "EX_ESCAPE" ) then return false end
 	local dm = EntityGetFirstComponentIncludingDisabled( player, "DamageModelComponent" )
@@ -41,11 +38,10 @@ function EX.tick_escape( player )
 	EX.set_gold( player, 0 )
 	EX.S( "ESCAPED", 1 )
 	EX.extract( player )
-	GamePrintImportant( "Аварийный выход", "Портал вытащил тебя в последний момент" )
+	GamePrintImportant( "Emergency exit", "The portal pulled you out at the last moment" )
 	return true
 end
 
--- чужие моды могут разрешить правку посохов где угодно; в этом режиме она только на базе
 function EX.forbid_wand_edit( player )
 	if not EX.NO_WAND_EDIT then return end
 	for _, e in ipairs( EntityGetAllChildren( player ) or {} ) do

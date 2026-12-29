@@ -16,8 +16,6 @@ function Set-Rows($bmp, $x, $y, [string[]]$rows) {
   }
 }
 function Save-Img($bmp, $name) { $bmp.Save((Join-Path $out $name), [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose() }
-
-# ---- lanterns: chain from image y=$chainTop down to the body; body is 11x18, glass window 7x8 at (2,7)
 $brass = @(
   '.....g.....',
   '....g.g....',
@@ -65,7 +63,6 @@ for ($i = 0; $i -lt 5; $i++) {
   if ($kind[$i] -eq 'brass') { $body = $brass; $c1 = 's'; $c2 = 'q' }
   $chain = $top[$i] - $chainTop
   $b = New-Img 11 ($chain + 18)
-  # chain: face-on ring (3x4) alternating with edge-on link, anchored at the bottom
   for ($y = 0; $y -lt $chain; $y++) {
     $k = ($chain - 1 - $y) % 6
     $row = switch ($k) { 0 {".....$c2....."} 1 {".....$c1....."} 2 {"....$c2.$c2...."} 3 {"....$c1.$c2...."} 4 {"....$c1.$c2...."} 5 {".....$c1....."} }
@@ -74,8 +71,6 @@ for ($i = 0; $i -lt 5; $i++) {
   Set-Rows $b 0 $chain $body
   Save-Img $b "base_lantern_$($i+1).png"
 }
-
-# ---- lantern glass with flame, 7x8, 4 frames; 3 rows = 3 flicker phases
 $f0 = 'qqgGgqq','qggYggq','qgGYGgq','qgYWYgq','qGYWYGq','qgOWOgq','qqAOAqq','wqqbqqw'
 $f1 = 'qqggGqq','qgggYgq','qgGGYgq','qggYWgq','qgYWYGq','qgOWOgq','qqAOAqq','wqqbqqw'
 $f2 = 'qqgggqq','qgggggq','qggYggq','qgGWGgq','qGYWYGq','qGOWOGq','qqAOAqq','wqqbqqw'
@@ -85,8 +80,6 @@ $orders = @(@(0,1,2,3), @(2,0,3,1), @(3,2,1,0))
 $s = New-Img 28 24
 for ($r = 0; $r -lt 3; $r++) { for ($i = 0; $i -lt 4; $i++) { Set-Rows $s ($i*7) ($r*8) $frames[$orders[$r][$i]] } }
 Save-Img $s 'base_lantern_flame.png'
-
-# ---- candle clusters: wax 10x9 (bottom aligned), flames 10x9 x 4 frames on top
 $wax = @(
   @('..........',
     '..........',
@@ -115,7 +108,6 @@ $wax = @(
     '.Pp.w.Pp..',
     '.ps.PppsP.',
     'sppspsppsq'))
-# wick x, wick tip row (first wax row) per candle
 $wicks = @(
   @(@(4,3), @(1,5), @(8,6)),
   @(@(2,4), @(7,5), @(5,7)),
@@ -138,8 +130,6 @@ for ($c = 0; $c -lt 3; $c++) {
   }
 }
 Save-Img $sheet 'base_candle_flames.png'
-
-# ---- rug 134x3, seen from the side, with fringe
 $W = 134
 $b = New-Img $W 3
 for ($x = 0; $x -lt $W; $x++) {
@@ -157,8 +147,6 @@ for ($x = 0; $x -lt $W; $x++) {
   Set-Rows $b $x 0 ([string[]]$col)
 }
 Save-Img $b 'base_rug.png'
-
-# ---- shelf for the cat, 28x8
 $b = New-Img 28 8
 Set-Rows $b 0 0 @(
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -170,8 +158,6 @@ Set-Rows $b 0 0 @(
   '..obo..................obo..',
   '..oo....................oo..')
 Save-Img $b 'base_shelf.png'
-
-# ---- sleeping cat 24x18, 4 frames (rest, inhale, full, exhale). Shelf top = row 13.
 $rest = @(
   '........................',
   '........................',
@@ -233,8 +219,6 @@ $s = New-Img 96 18
 $cat = @($rest, $inh, $full, $inh)
 for ($i = 0; $i -lt 4; $i++) { Set-Rows $s ($i*24) 0 $cat[$i] }
 Save-Img $s 'base_cat.png'
-
-# ---- sprite sheet xmls
 $base = 'mods/extraction/files/'
 function Write-Text($name, $text) {
   $p = Join-Path $out $name
@@ -250,8 +234,6 @@ function Write-Sheet($xml, $png, $def, $rects) {
 Write-Sheet 'base_lantern_flame.xml' 'base_lantern_flame.png' 'a' @((Rect 'a' 0 0 4 7 8 '0.11'), (Rect 'b' 0 8 4 7 8 '0.13'), (Rect 'c' 0 16 4 7 8 '0.095'))
 Write-Sheet 'base_candle_flames.xml' 'base_candle_flames.png' 'c1' @((Rect 'c1' 0 0 4 10 9 '0.12'), (Rect 'c2' 0 9 4 10 9 '0.14'), (Rect 'c3' 0 18 4 10 9 '0.105'))
 Write-Sheet 'base_cat.xml' 'base_cat.png' 'sleep' @((Rect 'sleep' 0 0 4 24 18 '0.55'))
-
-# ---- entity (all positions are image pixels minus the anchor 256,216)
 function Sprite($file, $ix, $iy, $z, $extra) {
   $dx = $ix - 256; $dy = $iy - 216
   "  <SpriteComponent image_file=`"$base$file`" offset_x=`"$(-$dx)`" offset_y=`"$(-$dy)`" z_index=`"$z`"$extra >`n  </SpriteComponent>"
@@ -292,8 +274,6 @@ $parts += Child 256 140 @((Emitter 'spark_white' ([ordered]@{ color='ff807868'; 
 $parts += Child 402 188 @((Emitter 'spark_purple' ([ordered]@{ 'area_circle_radius.min'='6'; 'area_circle_radius.max'='22'; x_vel_min='-3'; x_vel_max='3'; y_vel_min='-9'; y_vel_max='-2'; lifetime_min='1'; lifetime_max='2.5'; airflow_force='0.2'; airflow_time='1'; airflow_scale='0.05'; emission_interval_min_frames='20'; emission_interval_max_frames='40' })))
 
 Write-Text 'entities/base_decor.xml' ("<Entity name=`"ex_base_decor`" tags=`"ex_base,ex_base_decor`" >`n`n" + ($parts -join "`n`n") + "`n`n</Entity>`n")
-
-# ---- layout preview 512x282
 $lay = New-Img 512 282
 $g = [Drawing.Graphics]::FromImage($lay)
 $g.Clear([Drawing.ColorTranslator]::FromHtml('#2a2622'))
@@ -309,7 +289,6 @@ Blit 'base_shelf.png' 313 164
 for ($i = 0; $i -lt 5; $i++) { Blit "base_lantern_$($i+1).png" ($lx[$i]-5) $chainTop; $row = 'abc'.IndexOf($anims[$i]); Blit 'base_lantern_flame.png' ($lx[$i]-3) ($top[$i]+7) 0 ($row*8) 7 8 }
 for ($c = 0; $c -lt 3; $c++) { Blit "base_candles_$($c+1).png" ($cx[$c]-5) 207; Blit 'base_candle_flames.png' ($cx[$c]-5) 207 0 ($c*9) 10 9 }
 Blit 'base_cat.png' 315 151 0 0 24 18
-# grey boxes: station maximum extents (drawn last, stations are in front)
 $br = New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(255, 90, 90, 90))
 foreach ($st in @(@(78,42,46),@(124,42,46),@(170,42,46),@(214,42,46),@(258,42,46),@(304,42,46),@(350,42,46),@(402,60,58))) {
   $g.FillRectangle($br, [int]($st[0] - $st[1]/2 + 6), [int](216 - $st[2] + 8), [int]($st[1] - 12), [int]($st[2] - 8))

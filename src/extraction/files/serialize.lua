@@ -1,4 +1,3 @@
--- Таблица <-> строка. Строки пишутся с длиной, поэтому экранирование не нужно.
 local function ser( v, out )
 	local t = type( v )
 	if t == "number" then out[#out+1] = "n" .. string.format( "%.10g", v ) .. ";"

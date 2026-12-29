@@ -1,6 +1,3 @@
--- Чертежи: запомнить сборку посоха и собрать её снова из сумки и сундука
--- чертёж = { id заклинаний по порядку }
-
 local function wand_cards( e )
 	local r = {}
 	for _, c in ipairs( EntityGetAllChildren( e ) or {} ) do
@@ -15,12 +12,12 @@ end
 
 function EX.save_blueprint( e )
 	local p, ids = EX.profile(), {}
-	if #p.blueprints >= EX.BLUEPRINTS.max then return false, "Больше чертежей не поместится, сотри лишний" end
+	if #p.blueprints >= EX.BLUEPRINTS.max then return false, "No room for more blueprints, erase one first" end
 	for _, c in ipairs( wand_cards( e ) ) do if not c.it.perm then ids[#ids+1] = c.it.id end end
-	if #ids == 0 then return false, "В посохе нет заклинаний" end
+	if #ids == 0 then return false, "The wand has no spells" end
 	table.insert( p.blueprints, ids )
 	EX.save()
-	return true, "Чертёж сохранён"
+	return true, "Blueprint saved"
 end
 
 function EX.delete_blueprint( i )
@@ -29,8 +26,6 @@ function EX.delete_blueprint( i )
 	return true
 end
 
--- откуда взять каждое заклинание чертежа: сначала из самого посоха, потом из сумки, потом из сундука; полные заряды важнее
--- возвращает { cards, use, spare, missing = { id }, no_room }
 function EX.blueprint_plan( player, e, ids )
 	local pool, perm = {}, 0
 	local function add( it, src, rank ) pool[#pool+1] = { it = it, src = src, rank = rank } end
@@ -57,7 +52,7 @@ end
 
 function EX.build_blueprint( player, e, ids )
 	local plan, stash = EX.blueprint_plan( player, e, ids ), EX.profile().stash
-	if #plan.use == 0 then return false, "Нет ни одного нужного заклинания" end
+	if #plan.use == 0 then return false, "You have none of the needed spells" end
 	local cards = {}
 	for i, s in ipairs( plan.use ) do
 		local c = {}
@@ -76,8 +71,8 @@ function EX.build_blueprint( player, e, ids )
 	EX.refresh( player )
 	EX.event( "blueprint" )
 	EX.save()
-	local note = "Посох собран"
-	if #plan.missing > 0 then note = TF( "Собрано частично, не хватает заклинаний: {1}", #plan.missing ) end
-	if #plan.spare > 0 then note = TF( "{1}. Лишнее лежит в сундуке", note ) end
+	local note = "Wand assembled"
+	if #plan.missing > 0 then note = TF( "Partly assembled, spells missing: {1}", #plan.missing ) end
+	if #plan.spare > 0 then note = TF( "{1}. The rest is in the stash", note ) end
 	return true, note
 end

@@ -1,7 +1,5 @@
--- Верстак: улучшение посоха, который у игрока при себе
 local function ability( e ) return EntityGetFirstComponentIncludingDisabled( e, "AbilityComponent" ) end
 
--- где лежит каждая характеристика: объект внутри AbilityComponent (или сам компонент) и поле
 local FIELD = {
 	slots = { "gun_config", "deck_capacity" }, mana = { nil, "mana_max" }, charge = { nil, "mana_charge_speed" },
 	delay = { "gunaction_config", "fire_rate_wait" }, reload = { "gun_config", "reload_time" },
@@ -18,16 +16,15 @@ local function set( ab, id, v )
 end
 
 local function show( id, v )
-	if id == "delay" or id == "reload" then return TF( "{1} с", string.format( "%.2f", v / 60 ) ) end
+	if id == "delay" or id == "reload" then return TF( "{1} s", string.format( "%.2f", v / 60 ) ) end
 	return tostring( math.floor( v ) )
 end
 
--- цена (nil = улучшать дальше нельзя), новое значение и подписи: сейчас, станет
 function EX.bench_offer( e, u )
 	local v = get( ability( e ), u.id )
 	if u.id == "order" then
-		if v then return u.price, false, "вперемешку", "по порядку" end
-		return nil, nil, "по порядку"
+		if v then return u.price, false, "shuffled", "in order" end
+		return nil, nil, "in order"
 	end
 	local nv = v + u.add
 	if u.add > 0 then nv = math.min( nv, u.max ) else nv = math.max( nv, u.max ) end
@@ -38,7 +35,7 @@ end
 
 function EX.bench_upgrade( player, e, u )
 	local price, nv = EX.bench_offer( e, u )
-	if not price then return false, "Это уже предел" end
+	if not price then return false, "Already at the limit" end
 	local ok, err = EX.pay( player, price )
 	if not ok then return false, err end
 	local ab = ability( e )

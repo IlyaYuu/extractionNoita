@@ -1,8 +1,5 @@
--- Дополнение к Extraction для игры по сети через Entangled Worlds. Файлы самого Extraction не меняет: все правки - в памяти игры
--- и только когда включены оба мода.
 local EXT, ME = "mods/extraction/files/", "mods/extraction_online/files/"
 
--- точечная правка текста в памяти; если место не нашлось (Extraction обновился), честно об этом говорим
 local broken = {}
 local function patch( file, from, to )
 	local s = ModTextFileGetContent( EXT .. file )
@@ -12,7 +9,6 @@ local function patch( file, from, to )
 end
 
 local function connect()
-	-- у онлайна свой прогресс; в первый раз он начинается с копии одиночного
 	patch( "profile.lua", 'local KEY = "extraction.profile"', 'local KEY = "extraction_online.profile"' )
 	if ModSettingGet( "extraction_online.profile" ) == nil then
 		local solo = ModSettingGet( "extraction.profile" )
@@ -21,9 +17,7 @@ local function connect()
 			ModSettingSet( "extraction_online.copied", true )
 		end
 	end
-	-- вещь на полу базы прибирает к себе только тот, чья она сейчас
 	patch( "profile.lua", 'EntityGetIsAlive( e ) and not EntityHasTag( e, "ex_base" )', 'EntityGetIsAlive( e ) and EX.net_own( e ) and not EntityHasTag( e, "ex_base" )' )
-	-- волны и охотника на группу рядом стоящих игроков зовёт кто-то один
 	patch( "raid.lua", "local function spawn_wave( z, cx, cy, count )", "local function spawn_wave( z, cx, cy, count )\n\tif EX.net_quiet() then return 0 end" )
 	patch( "raid.lua", "EntityLoad( EX.HUNTER, x or px, y or py - 100 )", "if not EX.net_quiet() then EntityLoad( EX.HUNTER, x or px, y or py - 100 ) end" )
 	if #broken > 0 then return end

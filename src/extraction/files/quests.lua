@@ -1,6 +1,3 @@
--- Цепочки заданий: прогресс, награды, постоянные бонусы. Данные - quests_data.lua.
--- Состояние: profile().quests = { [цепочка] = { step, n } }, profile().boons = { id = true }. step > числа шагов - цепочка пройдена.
-
 local by_id = {}
 for _, q in ipairs( EX.QUESTS ) do by_id[q.id] = q end
 
@@ -9,7 +6,6 @@ function EX.boon( id )
 	return b and b[id] == true or false
 end
 
--- состояние цепочки; старые профили без полей получают пустое
 local function state( id )
 	local p = EX.profile()
 	p.quests = p.quests or {}
@@ -18,13 +14,10 @@ local function state( id )
 	return s
 end
 
--- текущий шаг или nil, если цепочка пройдена
 local function current( q )
 	local s = state( q.id )
 	return q.steps[s.step], s
 end
-
----------------------------------------------------------------- цель
 
 local function need( g ) return g.t == "time" and 1 or g.n or 1 end
 
@@ -36,7 +29,6 @@ local function fits( g, id )
 	return false
 end
 
--- что заберёт шаг "отдай": самые дешёвые из подходящих. Стартовые заклинания в запас не входят.
 function EX.quest_items( player, g )
 	if type( g ) == "string" then local q = by_id[g]; g = q and current( q ); g = g and g.goal end
 	local r = {}
@@ -57,48 +49,45 @@ end
 
 local function is_ready( g, s, player ) return have( g, s, player ) >= need( g ) end
 
-local ZONE_NAME = function( i ) return TF( "«{1}»", EX.ZONES[i].name ) end
-local BUILD_NAME = { alchemy = "алхимию" }
+local ZONE_NAME = function( i ) return TF( "\"{1}\"", EX.ZONES[i].name ) end
+local BUILD_NAME = { alchemy = "the alchemy lab" }
 
 function EX.quest_text( g )
 	local n, t = need( g ), g.t
 	if t == "kills" then
-		if g.zone then return TF( "Убей врагов в зоне {1}: {2}", ZONE_NAME( g.zone ), n ) end
-		if g.min then return TF( "Убей врагов в зоне {1} и дальше: {2}", ZONE_NAME( g.min ), n ) end
-		return TF( "Убей врагов: {1}", n )
-	elseif t == "guards" then return TF( "Убей стражей хранилищ: {1}", n )
-	elseif t == "bosses" then return n == 1 and "Победи хозяина Логова и вернись" or TF( "Победи хозяина Логова: {1}", n )
-	elseif t == "locked" then return TF( "Открой запертые тайники: {1}", n )
-	elseif t == "saved" then return TF( "Вынеси раненых: {1}", n )
-	elseif t == "meteors" then return TF( "Доберись до метеоритов: {1}", n )
-	elseif t == "events" then return TF( "Спаси раненого или дойди до метеорита: {1}", n )
-	elseif t == "bought" then return TF( "Купи что-нибудь у бродячего торговца: {1}", n )
-	elseif t == "gold" then return TF( g.one and "Вынеси золота за одну вылазку: {1}" or "Вынеси золота всего: {1}", n )
+		if g.zone then return TF( "Kill enemies in {1}: {2}", ZONE_NAME( g.zone ), n ) end
+		if g.min then return TF( "Kill enemies in {1} and beyond: {2}", ZONE_NAME( g.min ), n ) end
+		return TF( "Kill enemies: {1}", n )
+	elseif t == "guards" then return TF( "Kill vault guards: {1}", n )
+	elseif t == "bosses" then return n == 1 and "Defeat the Master of the Lair and return" or TF( "Defeat the Master of the Lair: {1}", n )
+	elseif t == "locked" then return TF( "Open locked caches: {1}", n )
+	elseif t == "saved" then return TF( "Carry out the wounded: {1}", n )
+	elseif t == "meteors" then return TF( "Reach meteorites: {1}", n )
+	elseif t == "events" then return TF( "Save the wounded or reach a meteorite: {1}", n )
+	elseif t == "bought" then return TF( "Buy something from the wandering trader: {1}", n )
+	elseif t == "gold" then return TF( g.one and "Carry out gold in one raid: {1}" or "Carry out gold in total: {1}", n )
 	elseif t == "extract" then
-		if ( g.z or 1 ) <= 1 then return TF( "Вернись из вылазки живым, раз: {1}", n ) end
-		return TF( "Вернись из зоны {1} или дальше, раз: {2}", ZONE_NAME( g.z ), n )
-	elseif t == "cond" then return TF( "Вернись из вылазки с условием, раз: {1}", n )
-	elseif t == "descents" then return TF( "Спустись глубже за одну вылазку, раз: {1}", n )
-	elseif t == "depth" then return TF( "Вернись с глубины {1} или больше", n )
+		if ( g.z or 1 ) <= 1 then return TF( "Return from a raid alive, times: {1}", n ) end
+		return TF( "Return from {1} or beyond, times: {2}", ZONE_NAME( g.z ), n )
+	elseif t == "cond" then return TF( "Return from a raid with a condition, times: {1}", n )
+	elseif t == "descents" then return TF( "Descend deeper in one raid, times: {1}", n )
+	elseif t == "depth" then return TF( "Return from depth {1} or more", n )
 	elseif t == "time" then
-		return TF( "Вернись быстрее чем за {1}", string.format( "%d:%02d", math.floor( g.sec / 60 ), g.sec % 60 ) ) .. ( g.z and TF( ", зона {1} и дальше", ZONE_NAME( g.z ) ) or "" )
+		return TF( "Return in less than {1}", string.format( "%d:%02d", math.floor( g.sec / 60 ), g.sec % 60 ) ) .. ( g.z and TF( ", zone {1} and beyond", ZONE_NAME( g.z ) ) or "" )
 	elseif t == "build" then
 		local name = BUILD_NAME[g.id] or g.id
-		return n == 1 and TF( "Построй в убежище {1}", name ) or TF( "Улучши {1} в убежище до ступени {2}", name, n )
-	elseif t == "brew" then return TF( "Свари зелий: {1}", n )
-	elseif t == "merge" then return TF( "Слей заклинания в котле, раз: {1}", n )
-	elseif t == "order" then return TF( "Сдай заказы с доски: {1}", n )
-	elseif t == "sell" then return TF( "Продай торговцу заклинаний: {1}", n )
+		return n == 1 and TF( "Build {1} in the hideout", name ) or TF( "Upgrade {1} in the hideout to level {2}", name, n )
+	elseif t == "brew" then return TF( "Brew potions: {1}", n )
+	elseif t == "merge" then return TF( "Merge spells in the cauldron, times: {1}", n )
+	elseif t == "order" then return TF( "Complete orders from the board: {1}", n )
+	elseif t == "sell" then return TF( "Sell spells to the trader: {1}", n )
 	elseif t == "bring" then
-		if g.min then return TF( "Отдай заклинания уровня {1} и выше: {2}", g.min, n ) end
-		return TF( "Отдай несколько {1}: {2}", EX.ORDERS.cats[g.cat].name, n )
+		if g.min then return TF( "Hand over spells of level {1} and above: {2}", g.min, n ) end
+		return TF( "Hand over some {1}: {2}", EX.ORDERS.cats[g.cat].name, n )
 	end
 	return t
 end
 
----------------------------------------------------------------- итоги вылазки
-
--- насколько вылазка продвигает цель; второе значение true - берётся лучшая вылазка, а не сумма
 local FIELD = { guards = "guards", bosses = "bosses", locked = "locked", saved = "saved", meteors = "meteors", bought = "bought" }
 local function levels( r ) return r.levels or { { zone = r.zone, depth = r.depth, kills = r.kills } } end
 
@@ -125,7 +114,6 @@ local function gain( g, r )
 	return 0
 end
 
--- только при удачной эвакуации; возвращает, сколько шагов только что стали готовыми
 function EX.quest_raid( r )
 	local done, changed = 0, false
 	for _, q in ipairs( EX.QUESTS ) do
@@ -145,11 +133,6 @@ function EX.quest_raid( r )
 	return done
 end
 
----------------------------------------------------------------- события на базе
-
--- key: merge, build, brew, order, sell, buy (и прочие, которые никому не нужны)
--- sell: data = { it = предмет, value = цена }; считаются только платные заклинания
--- buy: data = { it = предмет, buyback = true } отменяет одну продажу, иначе выкуп давал бы бесконечный счёт
 function EX.quest_event( key, n, data )
 	n = n or 1
 	local card = not data or not data.it or data.it.kind == "card"
@@ -179,7 +162,6 @@ function EX.quest_ready()
 	return false
 end
 
--- чего сейчас ждут незаконченные шаги: оркестратор поднимает шанс таких событий
 function EX.quest_wants()
 	local w = {}
 	for _, q in ipairs( EX.QUESTS ) do
@@ -198,8 +180,6 @@ function EX.quest_wants()
 	return w
 end
 
----------------------------------------------------------------- награды
-
 local D = "mods/extraction/files/ui/"
 local KEY_ICON = "data/items_gfx/key.png"
 
@@ -208,21 +188,20 @@ local function perk_name( id )
 	return d and GameTextGetTranslatedOrNot( d.ui_name ) or id
 end
 
--- { t, name - что получишь, short, icon, it (предмет для ячейки), lvl, desc, special - нельзя купить }
 function EX.quest_describe( w )
-	if w.t == "gold" then return { t = w.t, n = w.n, name = TF( "{1} золота", w.n ), short = TF( "{1} золота", w.n ), icon = D .. "coin.png" }
-	elseif w.t == "keys" then local s = EX.plural( w.n, "ключ", "ключа", "ключей" ); return { t = w.t, n = w.n, name = s, short = s, icon = KEY_ICON }
-	elseif w.t == "spell" then return { t = w.t, lvl = w.lvl, name = TF( "Случайное заклинание уровня {1}", w.lvl ), short = TF( "Заклинание ур. {1}", w.lvl ), special = w.lvl >= 7 }
+	if w.t == "gold" then return { t = w.t, n = w.n, name = TF( "{1} gold", w.n ), short = TF( "{1} gold", w.n ), icon = D .. "coin.png" }
+	elseif w.t == "keys" then local s = EX.plural( w.n, "key|keys" ); return { t = w.t, n = w.n, name = s, short = s, icon = KEY_ICON }
+	elseif w.t == "spell" then return { t = w.t, lvl = w.lvl, name = TF( "Random level {1} spell", w.lvl ), short = TF( "Lvl {1} spell", w.lvl ), special = w.lvl >= 7 }
 	elseif w.t == "perk" then
 		local d = EX.perk_data( w.id )
-		return { t = w.t, id = w.id, name = TF( "Перк «{1}» на {2}", perk_name( w.id ), EX.plural( EX.PERKS.raids, "вылазку", "вылазки", "вылазок" ) ), short = TF( "Перк «{1}»", perk_name( w.id ) ),
+		return { t = w.t, id = w.id, name = TF( "Perk \"{1}\" for {2}", perk_name( w.id ), EX.plural( EX.PERKS.raids, "raid|raids" ) ), short = TF( "Perk \"{1}\"", perk_name( w.id ) ),
 			icon = d and d.ui_icon, desc = d and GameTextGetTranslatedOrNot( d.ui_description ) }
 	elseif w.t == "boon" then
 		local b = EX.BOONS[w.id]
-		return { t = w.t, id = w.id, name = TF( "Навсегда «{1}»: {2}", b.name, b.desc ), short = b.name, desc = b.desc, icon = D .. "q_boon.png", special = true }
+		return { t = w.t, id = w.id, name = TF( "Forever \"{1}\": {2}", b.name, b.desc ), short = b.name, desc = b.desc, icon = D .. "q_boon.png", special = true }
 	elseif w.t == "wand" then
 		local it = EX.QUEST_WANDS[w.id]
-		return { t = w.t, id = w.id, it = it, name = TF( "Посох «{1}»: 10 ячеек, всегда критует", it.item.item_name ), short = TF( "«{1}»", it.item.item_name ), special = true }
+		return { t = w.t, id = w.id, it = it, name = TF( "Wand \"{1}\": 10 slots, always crits", it.item.item_name ), short = TF( "\"{1}\"", it.item.item_name ), special = true }
 	end
 end
 
@@ -251,17 +230,16 @@ local function give_reward( player, w )
 			return EX.item_name( it )
 		end
 		add_gold( player, w.lvl * 100 )
-		return TF( "{1} золота", w.lvl * 100 )
+		return TF( "{1} gold", w.lvl * 100 )
 	elseif w.t == "perk" then
 		local a = EX.active_perk( w.id )
 		if a then a.left = a.left + EX.PERKS.raids
 		elseif EX.perk_offer( w.id ) then p.perks[#p.perks+1] = { id = w.id, left = EX.PERKS.raids }
 		else
-			-- мест нет или перк уже дал другой мод: отдаём золотом по цене из лавки перков
 			local price = 400
 			for _, c in ipairs( EX.PERKS.list ) do if c.id == w.id then price = c.price end end
 			add_gold( player, price )
-			return TF( "{1} золота вместо перка", price )
+			return TF( "{1} gold instead of the perk", price )
 		end
 		EX.save()
 		EX.sync_perks( player )
@@ -275,24 +253,21 @@ end
 
 function EX.quest_claim( player, chain )
 	local q = by_id[chain]
-	if not q then return false, "Такой цепочки нет" end
+	if not q then return false, "There is no such chain" end
 	local step, s = current( q )
-	if not step then return false, "Цепочка уже пройдена" end
-	if EX.state() == "raid" then return false, "Награду отдают на базе" end
+	if not step then return false, "The chain is already complete" end
+	if EX.state() == "raid" then return false, "Rewards are given at the base" end
 	local g = step.goal
 	local items = g.t == "bring" and EX.quest_items( player, g )
-	if not ( items and #items >= need( g ) or not items and is_ready( g, s, player ) ) then return false, "Задание ещё не выполнено" end
-	-- сначала забираем, потом выдаём: так освобождается место
+	if not ( items and #items >= need( g ) or not items and is_ready( g, s, player ) ) then return false, "The quest isn't complete yet" end
 	for _, it in ipairs( items or {} ) do EX.pool_remove( player, it ) end
 	SetRandomSeed( GameGetFrameNum() % 100003, s.step * 31 + #q.id + EX.profile().raids * 7 )
 	local got = {}
 	for _, w in ipairs( step.reward ) do got[#got+1] = give_reward( player, w ) end
 	s.step, s.n = s.step + 1, 0
 	EX.save()
-	return true, TF( "Награда: {1}", table.concat( got, ", " ) )
+	return true, TF( "Reward: {1}", table.concat( got, ", " ) )
 end
-
----------------------------------------------------------------- для интерфейса
 
 function EX.quest_list( player )
 	local r = {}

@@ -1,5 +1,3 @@
--- Детали интерфейса: текст, рамки, кнопки, ячейки, подсказки, прокрутка.
--- Рамка 9-piece сама по себе ловит мышь только внутри, поэтому нажатия ловит отдельная прозрачная область (UI.hit).
 UI = { A = 1, W = 640, H = 360, mx = 0, my = 0 }
 
 local DIR, INV = "mods/extraction/files/ui/", "data/ui_gfx/inventory/"
@@ -13,7 +11,7 @@ local C = UI.C
 
 local gui
 local ids, last_id, auto_id = {}, 100, 0
-local zb = 0            -- сдвиг глубины: подсказки рисуются поверх всего
+local zb = 0
 local tip, toast, hover_key, hover_now
 local text_w, img_size, wraps, wraps_n = {}, {}, {}, 0
 
@@ -22,21 +20,18 @@ local function id( key )
 	if not v then last_id = last_id + 1; v = last_id; ids[key] = v end
 	return v
 end
-local function passive() -- следующий элемент только рисуется и мышь не ловит
+local function passive()
 	auto_id = auto_id + 1
 	GuiOptionsAddForNextWidget( gui, 2 )
 	return auto_id
 end
 
------------------------------------------------------------------- кадр
-
 function UI.begin()
 	gui = gui or GuiCreate()
 	GuiStartFrame( gui )
-	GuiOptionsAdd( gui, 6 ) -- без плавного переезда элементов
+	GuiOptionsAdd( gui, 6 )
 	auto_id, zb, tip, hover_now = 1000000, 0, nil, nil
 	UI.W, UI.H = GuiGetScreenDimensions( gui )
-	-- координаты мыши приходят в сетке 1280x720 при любом разрешении
 	local x, y = InputGetMousePosOnScreen()
 	UI.mx, UI.my = x / 1280 * UI.W, y / 720 * UI.H
 	UI.shift = InputIsKeyDown( 225 ) or InputIsKeyDown( 229 )
@@ -51,14 +46,12 @@ function UI.click() UI.sound( "ui", "ui/button_click" ) end
 
 function UI.over( x, y, w, h ) return UI.mx >= x and UI.mx < x + w and UI.my >= y and UI.my < y + h end
 
------------------------------------------------------------------- рисование
-
 function UI.img( x, y, file, o )
 	o = o or {}
 	if o.c then GuiColorSetForNextWidget( gui, o.c[1], o.c[2], o.c[3], 1 ) end
 	GuiZSetForNextWidget( gui, zb + ( o.z or 20 ) )
 	local n = passive()
-	GuiImage( gui, n, x, y, file, ( o.a or 1 ) * UI.A, o.sx or 1, o.sy or o.sx or 1, o.rot or 0, 2 ) -- 2 = Loop, иначе анимированные .xml исчезают
+	GuiImage( gui, n, x, y, file, ( o.a or 1 ) * UI.A, o.sx or 1, o.sy or o.sx or 1, o.rot or 0, 2 )
 end
 
 function UI.rect( x, y, w, h, c, a, z )
@@ -66,14 +59,12 @@ function UI.rect( x, y, w, h, c, a, z )
 	UI.img( x, y, DIR .. "px.png", { c = c, a = a, sx = w, sy = h, z = z or 35 } )
 end
 
--- style - имя рамки n_*.png; размеры внешние
 function UI.panel( x, y, w, h, style, z )
 	GuiZSetForNextWidget( gui, zb + ( z or 45 ) )
 	local n = passive()
 	GuiImageNinePiece( gui, n, x + 3, y + 3, w - 6, h - 6, UI.A, DIR .. "n_" .. style .. ".png", DIR .. "n_" .. style .. ".png" )
 end
 
--- ширина, высота и сдвиг: спрайты .xml рисуются относительно своей точки привязки
 function UI.size( file )
 	local s = img_size[file]
 	if not s then
@@ -91,7 +82,6 @@ function UI.size( file )
 	return s[1], s[2], s[3], s[4]
 end
 
--- картинка по центру квадрата s
 function UI.icon( x, y, file, s, o )
 	if not file or file == "" then return end
 	o = o or {}
@@ -101,7 +91,6 @@ function UI.icon( x, y, file, s, o )
 	UI.img( x + ( s - w * k ) / 2 + ox * k, y + ( s - h * k ) / 2 + oy * k, file, o )
 end
 
--- стрелка 9x9 в сторону dx, dy: восемь готовых картинок вместо поворота, чтобы пиксели не мялись
 function UI.arrow( x, y, dx, dy, c )
 	local i = math.floor( math.atan2( dy, dx ) / ( math.pi / 4 ) + 0.5 ) % 8
 	UI.img( x, y, DIR .. "arr" .. i .. ".png", { c = c } )
@@ -115,7 +104,6 @@ function UI.tw( s, font )
 	return w
 end
 
--- o: font, al = "c" | "r" (x - середина или правый край), z, a
 function UI.text( x, y, s, c, o )
 	s = TR( tostring( s ) )
 	if s == "" then return 0 end
@@ -131,7 +119,6 @@ function UI.text( x, y, s, c, o )
 	return w
 end
 
--- обрезает строку по ширине
 function UI.fit( s, w )
 	s = TR( s )
 	if UI.tw( s ) <= w then return s end
@@ -143,7 +130,6 @@ function UI.fit( s, w )
 	return r .. ".."
 end
 
--- на сколько кусков можно разбить строку: слова, а в китайском и японском - отдельные знаки
 local STICK = { ["、"] = true, ["。"] = true, ["，"] = true, ["．"] = true, ["："] = true, ["；"] = true, ["！"] = true, ["？"] = true, ["）"] = true, ["」"] = true, ["』"] = true, ["”"] = true, ["》"] = true, ["ー"] = true, ["々"] = true, ["っ"] = true, ["ゃ"] = true, ["ゅ"] = true, ["ょ"] = true, ["ッ"] = true, ["ャ"] = true, ["ュ"] = true, ["ョ"] = true }
 local function pieces( line )
 	local r = {}
@@ -155,7 +141,6 @@ local function pieces( line )
 				local wide = #ch > 2
 				if first or wide and not open and not STICK[ch] then r[#r+1] = { ch, first }
 				else r[#r][1] = r[#r][1] .. ch end
-				-- латиница и числа держатся вместе; за знаком можно переносить
 				open = ch == "「" or ch == "（" or ch == "《" or ch == "“" or ch == "『"
 				if not wide then r[#r].narrow = true elseif r[#r].narrow and r[#r][1] ~= ch and not STICK[ch] then open = false end
 				first = false
@@ -186,7 +171,6 @@ function UI.wrap( s, w )
 	return r
 end
 
--- текст с переносами; возвращает y под ним
 function UI.para( x, y, w, s, c, max )
 	for i, l in ipairs( UI.wrap( s, w ) ) do
 		if max and i > max then break end
@@ -201,7 +185,6 @@ function UI.bar( x, y, w, h, k, c, back )
 	UI.rect( x, y, math.floor( w * math.max( 0, math.min( 1, k ) ) + 0.5 ), h, c, 1, 33 )
 end
 
--- ряд делений: n из max
 function UI.pips( x, y, n, max, c )
 	for i = 1, max do UI.rect( x + ( i - 1 ) * 7, y, 5, 4, i <= n and c or { 0.25, 0.20, 0.19 }, 1, 30 ) end
 	return max * 7
@@ -216,35 +199,28 @@ function UI.price( x, y, n, enough, al )
 	return w
 end
 
------------------------------------------------------------------- нажатия
-
--- прозрачная область движка: клик (по отпусканию), правый клик, наведение
 function UI.raw_hit( key, x, y, w, h )
 	GuiZSetForNextWidget( gui, zb + 5 )
-	GuiOptionsAddForNextWidget( gui, 47 ) -- звуки играем сами
+	GuiOptionsAddForNextWidget( gui, 47 )
 	GuiImageNinePiece( gui, id( key ), x, y, w, h, 1, DIR .. "n_hit.png", DIR .. "n_hit.png" )
 	local l, r, hov = GuiGetPreviousWidgetInfo( gui )
 	return l, r, hov
 end
 
--- Срабатывает сразу при нажатии. Движок сообщает о клике только при отпускании и глотает каждый второй быстрый клик.
 local last_press = { at = -100, x = 0, y = 0 }
 function UI.hit( key, x, y, w, h )
 	local l, r, native = UI.raw_hit( key, x, y, w, h )
-	-- пока кнопка мыши зажата, движок наведения не сообщает, поэтому считаем сами
 	local hov = UI.over( x, y, w, h ) or native and GameGetIsGamepadConnected() or false
 	if hov then hover_now = key end
 	if UI.drag then return false, false, hov end
 	local now = GameGetFrameNum()
 	local dl, dr = InputIsMouseButtonJustDown( 1 ), InputIsMouseButtonJustDown( 2 )
 	if dl or dr then UI.mouse_at = now end
-	-- клик движка нужен только геймпаду
 	if not GameGetIsGamepadConnected() or now - ( UI.mouse_at or -100 ) < 60 then l, r = false, false end
 	if hov then
 		l, r = l or dl, r or dr
 		if UI.blocked then l, r = false, false end
 		if l or r then
-			-- если после клика на этом месте оказалась другая кнопка, быстрый второй клик её не нажмёт
 			local p = last_press
 			if p.key ~= key and now - p.at < 15 and math.abs( UI.mx - p.x ) < 3 and math.abs( UI.my - p.y ) < 3 then return false, false, hov end
 			last_press = { key = key, at = now, x = UI.mx, y = UI.my }
@@ -258,7 +234,6 @@ local LOOK = {
 	btn = { "btn", "btn_h" }, ok = { "ok", "ok_h" }, bad = { "bad", "bad_h" }, card = { "card", "card_h" }, sel = { "card_s", "card_s" }, off = { "btn_off", "btn_off" },
 }
 
--- сбросить всё, что измерено на прежнем языке
 function UI.forget_text()
 	text_w, wraps, wraps_n = {}, {}, 0
 	UI.BIG = not EX.lang_cjk and "data/fonts/font_pixel_big.xml" or nil
@@ -266,11 +241,10 @@ end
 EX.on_lang[#EX.on_lang+1] = UI.forget_text
 UI.forget_text()
 
--- o: label, icon, kind, price + gold (золото игрока), why (почему нельзя - кнопка гаснет), al, tip
 function UI.btn( key, x, y, w, h, o )
 	local l, r, hov = UI.hit( key, x, y, w, h )
 	local enough = not o.price or not o.gold or o.gold >= o.price
-	local why = o.why or not enough and "Не хватает золота" or nil
+	local why = o.why or not enough and "Not enough gold" or nil
 	local look = LOOK[why and "off" or o.kind or "btn"]
 	UI.panel( x, y, w, h, look[hov and 2 or 1], 30 )
 	if hov and hover_key ~= key and not why then UI.sound( "ui", "ui/button_select" ) end
@@ -308,12 +282,9 @@ function UI.tabs( key, x, y, names, cur )
 	return cur, x
 end
 
------------------------------------------------------------------- прокрутка по строкам
-
 local scroll, drag = {}, nil
 local cell_w, cell_h = 20, 20
 
--- полоса прокрутки справа от области w x h; возвращает, сколько строк пропустить
 function UI.scroller( key, x, y, w, h, total, rows )
 	local max, off = math.max( 0, total - rows ), scroll[key] or 0
 	if max > 0 then
@@ -334,28 +305,24 @@ function UI.scroller( key, x, y, w, h, total, rows )
 	return off
 end
 
--- сетка из n ячеек cols x rows с шагом pw x ph; draw( номер, x, y )
 function UI.grid( key, x, y, cols, rows, n, pw, ph, draw )
 	local off = UI.scroller( key, x, y, cols * pw, rows * ph, math.ceil( n / cols ), rows )
 	for i = off * cols + 1, math.min( n, ( off + rows ) * cols ) do
 		local k = i - 1 - off * cols
-		cell_w, cell_h = pw, ph -- нажимается вся клетка сетки, без мёртвых промежутков
+		cell_w, cell_h = pw, ph
 		draw( i, x + ( k % cols ) * pw, y + math.floor( k / cols ) * ph )
 	end
 	cell_w, cell_h = 20, 20
 end
 
------------------------------------------------------------------- предметы
-
-UI.TYPES = { [0] = { "Снаряд", "projectile" }, { "Статичный снаряд", "static_projectile" }, { "Модификатор", "modifier" }, { "Мультикаст", "draw_many" },
-	{ "Материал", "material" }, { "Другое", "other" }, { "Полезное", "utility" }, { "Пассивное", "passive" } }
-local RARE = { { "обычное", { 0.72, 0.70, 0.68 } }, { "необычное", { 0.52, 0.86, 0.45 } }, { "редкое", { 0.42, 0.70, 1 } }, { "эпическое", { 0.80, 0.50, 1 } }, { "легендарное", { 1, 0.74, 0.25 } } }
+UI.TYPES = { [0] = { "Projectile", "projectile" }, { "Static projectile", "static_projectile" }, { "Modifier", "modifier" }, { "Multicast", "draw_many" },
+	{ "Material", "material" }, { "Other", "other" }, { "Utility", "utility" }, { "Passive", "passive" } }
+local RARE = { { "common", { 0.72, 0.70, 0.68 } }, { "uncommon", { 0.52, 0.86, 0.45 } }, { "rare", { 0.42, 0.70, 1 } }, { "epic", { 0.80, 0.50, 1 } }, { "legendary", { 1, 0.74, 0.25 } } }
 function UI.rarity_of( l ) return RARE[math.max( 1, math.min( 5, math.ceil( l / 2 ) ) )] end
 function UI.rarity( id ) return UI.rarity_of( EX.spell_level( id ) ) end
 
 local function T( s ) return GameTextGetTranslatedOrNot( s or "" ) end
 
--- o: it, icon, n (сколько в стопке), sel, off, empty (подпись пустой), lvl, price, gold, badge, tip (что ещё написать), hint
 function UI.cell( key, x, y, o )
 	local l, r, hov = false, false, false
 	if key then
@@ -391,35 +358,34 @@ function UI.cell( key, x, y, o )
 	return l, r, hov
 end
 
-local function sec( v ) return TF( "{1} с", string.format( "%.2f", v / 60 ) ) end
+local function sec( v ) return TF( "{1} s", string.format( "%.2f", v / 60 ) ) end
 function UI.wand_stats( it )
 	return {
-		{ "icon_gun_capacity", "Ячейки", it.gun.deck_capacity }, { "icon_gun_actions_per_round", "За выстрел", it.gun.actions_per_round },
-		{ "icon_mana_max", "Мана", math.floor( it.ab.mana_max ) }, { "icon_mana_charge_speed", "Восстановление", TF( "{1}/с", math.floor( it.ab.mana_charge_speed ) ) },
-		{ "icon_fire_rate_wait", "Задержка", sec( it.ga.fire_rate_wait ) }, { "icon_gun_reload_time", "Перезарядка", sec( it.gun.reload_time ) },
-		{ "icon_spread_degrees", "Разброс", TF( "{1} град.", string.format( "%.0f", it.ga.spread_degrees or 0 ) ) }, { "icon_gun_shuffle", "Порядок", it.gun.shuffle_deck_when_empty and "вперемешку" or "по порядку", it.gun.shuffle_deck_when_empty and C.orange or C.good },
+		{ "icon_gun_capacity", "Slots", it.gun.deck_capacity }, { "icon_gun_actions_per_round", "Per shot", it.gun.actions_per_round },
+		{ "icon_mana_max", "Mana", math.floor( it.ab.mana_max ) }, { "icon_mana_charge_speed", "Recharge", TF( "{1}/s", math.floor( it.ab.mana_charge_speed ) ) },
+		{ "icon_fire_rate_wait", "Delay", sec( it.ga.fire_rate_wait ) }, { "icon_gun_reload_time", "Recharge time", sec( it.gun.reload_time ) },
+		{ "icon_spread_degrees", "Spread", TF( "{1} deg", string.format( "%.0f", it.ga.spread_degrees or 0 ) ) }, { "icon_gun_shuffle", "Order", it.gun.shuffle_deck_when_empty and "shuffled" or "in order", it.gun.shuffle_deck_when_empty and C.orange or C.good },
 	}
 end
 
--- hint = { { "ЛКМ", "взять" }, ... }
 function UI.item_tip( it, hint, note )
 	local t = {}
 	if it.kind == "card" then
 		local a = EX.action( it.id )
-		if not a then t[1] = { s = TF( "{1}: заклинание из отключённого мода", it.id ), c = C.bad }
+		if not a then t[1] = { s = TF( "{1}: spell from a disabled mod", it.id ), c = C.bad }
 		else
 			local q = UI.rarity( it.id )
 			t[1] = { s = T( a.name ), c = q[2] }
-			t[2] = { s = TF( "{1}, уровень {2}, {3}", ( UI.TYPES[a.type] or UI.TYPES[5] )[1], EX.spell_level( it.id ), q[1] ), c = C.dim }
+			t[2] = { s = TF( "{1}, level {2}, {3}", ( UI.TYPES[a.type] or UI.TYPES[5] )[1], EX.spell_level( it.id ), q[1] ), c = C.dim }
 			t[3] = { s = T( a.description ) }
-			t[4] = { icon = "icon_mana_drain", l = "Мана", v = a.mana or 0 }
-			if it.uses and it.uses >= 0 then t[#t+1] = { icon = "icon_action_max_uses", l = "Осталось зарядов", v = a.max_uses and TF( "{1} из {2}", it.uses, a.max_uses ) or it.uses } end
+			t[4] = { icon = "icon_mana_drain", l = "Mana", v = a.mana or 0 }
+			if it.uses and it.uses >= 0 then t[#t+1] = { icon = "icon_action_max_uses", l = "Uses left", v = a.max_uses and TF( "{1} of {2}", it.uses, a.max_uses ) or it.uses } end
 		end
 	elseif it.kind == "wand" then
-		t[1] = { s = "Посох", c = C.gold }
-		if it.ins then t[2] = { s = "Застрахован на одну вылазку", c = C.blue } end
+		t[1] = { s = "Wand", c = C.gold }
+		if it.ins then t[2] = { s = "Insured for one raid", c = C.blue } end
 		for _, s in ipairs( UI.wand_stats( it ) ) do t[#t+1] = { icon = s[1], l = s[2], v = s[3], vc = s[4] } end
-		if #it.cards > 0 then t[#t+1] = { cells = it.cards } else t[#t+1] = { s = "Заклинаний нет", c = C.dim } end
+		if #it.cards > 0 then t[#t+1] = { cells = it.cards } else t[#t+1] = { s = "No spells", c = C.dim } end
 	else
 		t[1] = { s = EX.item_name( it ), c = C.gold }
 		local d = EX.item_desc( it )
@@ -432,11 +398,6 @@ function UI.item_tip( it, hint, note )
 	end
 	return t
 end
-
------------------------------------------------------------------- перетаскивание
--- Ячейка-источник: o.ref (место, см. move.lua), o.all (вся стопка), o.quick( список ) - правый клик, o.tap( список ) - простой клик.
--- Ячейка-приёмник: o.drop( груз ) возвращает действие или nil и причину отказа.
--- Груз UI.drag: { ref, all, it, n, key, carry }. Клик без движения "берёт" вещь: она держится на курсоре до следующего клика.
 
 function UI.grab( key, x, y, o, l, r, hov )
 	local d = UI.drag
@@ -459,7 +420,6 @@ function UI.grab( key, x, y, o, l, r, hov )
 	return false, false
 end
 
--- большая область, куда можно бросить (сундук, прилавок); ячейки внутри важнее
 function UI.zone( x, y, w, h, drop, label )
 	local d = UI.drag
 	if not d then return end
@@ -505,8 +465,6 @@ local function draw_drag()
 	end
 	zb = 0
 end
-
------------------------------------------------------------------- подсказка: рисуется в конце кадра рядом с тем, на что навели
 
 function UI.tip( x, y, w, h, lines ) tip = { x, y, w, h, lines } end
 
@@ -564,15 +522,12 @@ local function draw_tip()
 	zb = 0
 end
 
------------------------------------------------------------------- сообщения
-
 function UI.say( s, good )
 	if not s or s == "" then return end
 	toast = { s = s, good = good ~= false, at = GameGetFrameNum() }
 	if good == false then UI.sound( "ui", "ui/item_move_denied" ) end
 end
 
--- возвращает true, если сообщение показано
 function UI.toast( cx, y )
 	local t = toast and GameGetFrameNum() - toast.at
 	if not t or t > 170 then return false end

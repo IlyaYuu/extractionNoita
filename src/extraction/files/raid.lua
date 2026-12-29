@@ -1,9 +1,8 @@
--- Состояния: base -> travel -> raid -> travel -> base. Всё нужное лежит в Globals и попадает в сохранение забега.
 local function G( k, d ) return GlobalsGetValue( "EX_" .. k, d or "" ) end
 local function S( k, v ) GlobalsSetValue( "EX_" .. k, tostring( v ) ) end
 local function N( k, d ) return tonumber( G( k, tostring( d or 0 ) ) ) or d or 0 end
 EX.G, EX.S, EX.N = G, S, N
-local LOOK = "3" -- вид базы; старый мир с прежним видом перерисуется в ensure_base
+local LOOK = "3"
 
 local function dist( x1, y1, x2, y2 ) return math.sqrt( ( x1 - x2 ) ^ 2 + ( y1 - y2 ) ^ 2 ) end
 EX.dist = dist
@@ -11,8 +10,6 @@ EX.dist = dist
 function EX.state() return G( "STATE", "" ) end
 function EX.zone() return EX.ZONES[N( "ZONE", 1 )] end
 
------------------------------------------------------------------- точки интереса
--- site = { t = "exit"|"cache", x, y, done }
 local sites_cache, sites_raw
 function EX.sites()
 	local raw = G( "SITES" )
@@ -26,11 +23,9 @@ local function save_sites( s ) S( "SITES", EX.serialize( s ) ) end
 function EX.save_sites() save_sites( EX.sites() ) end
 
 local function place_room( x, y )
-	-- пол комнаты на 80-й строке картинки 520x100
 	LoadPixelScene( "mods/extraction/files/room.png", "", x - 260, y - 80, "", true, false, {}, 50, true )
 end
 
--- арена: всё на своих местах, босс между входом и выходом
 local function plan_arena( z, extras )
 	local a = z.arena
 	local floor_y, sites = a.y + 360, {}
@@ -46,7 +41,6 @@ local function plan_sites( z, R, extras )
 	x0, x1, y0, y1 = x0 + 330, x1 - 330, y0 + 160, y1 - 120
 	local start = { x = math.floor( Randomf( x0, x1 ) ), y = math.floor( Randomf( y0, y0 + 250 ) ) }
 	local placed, sites = { start }, {}
-	-- r - в каких границах искать место; без него - по всей зоне
 	local function add( t, from_start, from_others, r )
 		r = r or { x0, y0, x1, y1 }
 		local bx, by, best = r[1], r[4], -1e9
@@ -60,7 +54,6 @@ local function plan_sites( z, R, extras )
 		placed[#placed+1] = { x = bx, y = by }
 		sites[#sites+1] = { t = t, x = bx, y = by, done = false }
 	end
-	-- игрок начинает наверху и идёт вниз, поэтому один выход всегда внизу и не слишком далеко в стороне, другой - в верхней половине
 	local low = { math.max( x0, start.x - 900 ), y1 - 450, math.min( x1, start.x + 900 ), y1 }
 	local high = { x0, y0, x1, ( y0 + y1 ) / 2 }
 	for i = 1, R.exits do add( "exit", 1100, 900, i % 2 == 1 and low or high ) end
@@ -69,9 +62,8 @@ local function plan_sites( z, R, extras )
 	for _, x in ipairs( extras ) do add( x[1], x[2], x[3] ) end
 	return start, sites
 end
-EX.plan_sites = plan_sites -- для проверок
+EX.plan_sites = plan_sites
 
--- ближайший выход и расстояние до него
 function EX.nearest_exit( px, py )
 	local near, best = nil, 1e9
 	for _, st in ipairs( EX.sites() ) do
@@ -81,16 +73,13 @@ function EX.nearest_exit( px, py )
 	return near, best
 end
 
-local SIDES = { [0] = "справа", "справа внизу", "внизу", "слева внизу", "слева", "слева вверху", "вверху", "справа вверху" }
--- «Ближайший выход слева внизу, 120 м»
+local SIDES = { [0] = "to the right", "down and to the right", "below", "down and to the left", "to the left", "up and to the left", "above", "up and to the right" }
 function EX.exit_hint( px, py )
 	local st, d = EX.nearest_exit( px, py )
 	if not st then return "" end
 	local side = SIDES[math.floor( math.atan2( st.y - py, st.x - px ) / ( math.pi / 4 ) + 0.5 ) % 8]
-	return TF( "Ближайший выход {1}, {2} м", side, math.floor( d / 10 ) )
+	return TF( "Nearest exit: {1}, {2} m", side, math.floor( d / 10 ) )
 end
-
------------------------------------------------------------------- перемещение
 
 local function travel( x, y, next_state )
 	S( "TX", x ); S( "TY", y ); S( "NEXT", next_state ); S( "WAIT", 0 ); S( "OKAY", 0 )
@@ -112,7 +101,6 @@ local function set_health( player, full )
 end
 EX.set_health = set_health
 
--- новый мир вылазки: общий для старта с базы и спуска глубже. pick_cond() вызывается после посева случайных чисел.
 local function enter_level( index, depth, pick_cond )
 	local z, p = EX.ZONES[index], EX.profile()
 	local yr, mo, d, h, mi, s = GameGetDateAndTimeUTC()
@@ -127,7 +115,7 @@ local function enter_level( index, depth, pick_cond )
 	EX.disarm()
 	local start, sites = plan_sites( z, EX.raid_cfg(), EX.plan_extras( index, EX.descents() > 0 ) )
 	save_sites( sites )
-	S( "LOOK", LOOK ) -- новый мир сразу строится с новой базой
+	S( "LOOK", LOOK )
 	BiomeMapLoad_KeepPlayer( "mods/extraction/files/biome_map.lua", "mods/extraction/files/pixel_scenes.xml" )
 	if z.arena then
 		LoadPixelScene( "mods/extraction/files/arena.png", "", z.arena.x, z.arena.y, "mods/extraction/files/arena_bg.png", true, false, {}, 50, true )
@@ -141,10 +129,10 @@ end
 function EX.launch( player, index )
 	local z = EX.ZONES[index]
 	local gold, p = EX.get_gold( player ), EX.profile()
-	if index > p.unlocked then return false, TF( "Сначала победи стража: {1}", EX.ZONES[p.unlocked].name ) end
-	if gold < z.fee then return false, "Не хватает золота" end
+	if index > p.unlocked then return false, TF( "Defeat the guard first: {1}", EX.ZONES[p.unlocked].name ) end
+	if gold < z.fee then return false, "Not enough gold" end
 
-	p.gold = gold - z.fee -- золото остаётся на базе, в вылазку идём с нулём
+	p.gold = gold - z.fee
 	p.raids = p.raids + 1
 	p.in_raid = true
 	p.buyback, p.restock = {}, true
@@ -162,13 +150,11 @@ function EX.launch( player, index )
 	return true
 end
 
--- спуск глубже: ничего не уходит в профиль, всё найденное остаётся при игроке
 function EX.descend( player )
 	if EX.state() ~= "raid" then return false end
 	local index, depth = EX.descent_target()
 	if not index then return false end
-	S( "STATE", "travel" ) -- сразу: скрипты смерти врагов больше не считают убийства
-	-- золото забирается с надбавкой уровня, который покидаем: дальше условие будет другим
+	S( "STATE", "travel" )
 	EX.set_gold( player, math.floor( EX.get_gold( player ) * ( EX.cond().gold_mul or 1 ) ) )
 	EX.close_level()
 	S( "TTIME", EX.total_time() )
@@ -208,7 +194,7 @@ function EX.extract( player )
 	p.best = math.max( p.best, N( "ZONE", 1 ) )
 	report.escaped = N( "ESCAPED" ) == 1
 	report.loot, report.orders, report.news, report.gone = loot, N( "ORDERS_DONE" ), G( "NEWS" ), table.concat( EX.spend_perks(), ", " )
-	p.report = report -- окно с итогами откроется на базе
+	p.report = report
 	EX.save()
 	EX.set_gold( player, p.gold )
 	set_health( player, true )
@@ -216,8 +202,6 @@ function EX.extract( player )
 	EX.reset_descent()
 	travel( EX.BASE.spawn_x, EX.BASE.y, "base" )
 end
-
------------------------------------------------------------------- враги
 
 local function spawn_wave( z, cx, cy, count )
 	if #EntityGetInRadiusWithTag( cx, cy, 450, "enemy" ) >= EX.RAID.max_enemies_near then return 0 end
@@ -234,8 +218,6 @@ local function spawn_wave( z, cx, cy, count )
 end
 EX.spawn_wave = spawn_wave
 
------------------------------------------------------------------- тик
-
 local function tick_travel( player )
 	local x, y = N( "TX" ), N( "TY" )
 	hold( player, x, y )
@@ -249,22 +231,20 @@ local function tick_travel( player )
 			local c = EX.cond()
 			local d, down = EX.depth(), EX.descents()
 			if G( "HEAL" ) == "1" then EX.arrive_heal( player ) end
-			GamePrintImportant( TR( EX.zone().name ) .. ( d > 0 and TF( ", глубина {1}", d ) or "" ) .. ( down > 0 and TF( ", спуск {1}", down ) or "" ) .. ( c.name and " - " .. TR( c.name ) or "" ),
-				EX.zone().arena and "Победи хозяина и доберись до портала" or c.desc or EX.exit_hint( x, y ) )
+			GamePrintImportant( TR( EX.zone().name ) .. ( d > 0 and TF( ", depth {1}", d ) or "" ) .. ( down > 0 and TF( ", descent {1}", down ) or "" ) .. ( c.name and " - " .. TR( c.name ) or "" ),
+				EX.zone().arena and "Defeat the master and get to the portal" or c.desc or EX.exit_hint( x, y ) )
 			if c.desc and not EX.zone().arena then GamePrint( EX.exit_hint( x, y ) ) end
 		end
 	end
 end
 
--- Реквизит базы: имя -> { файл, x, высота над полом }. По метке ex_base_v2 отличаем новый вид от прежнего.
 local PROPS = {
 	stash = { "stash", "stash_x" }, upgrade = { "upgrade", "upgrade_x" }, bench = { "bench", "bench_x" }, merge = { "merge", "merge_x" },
 	perks = { "perks", "perks_x" }, shop = { "trader", "trader_x" }, orders = { "orders", "orders_x" }, portal = { "portal", "portal_x", 26 },
 }
--- подписи «[E] ...» над предметами: в файлах сущностей они русские, а язык можно сменить в любой момент
 local HINTS = {
-	stash = "[E] Сундук", upgrade = "[E] Улучшения", bench = "[E] Верстак: улучшить посох", merge = "[E] Слияние заклинаний", perks = "[E] Перки", shop = "[E] Торговец",
-	orders = "[E] Заказы", portal = "[E] На вылазку", locked = "[E] Запертый тайник: открыть ключом", merchant = "[E] Бродячий торговец", wounded = "[E] Взвалить раненого на спину",
+	stash = "[E] Stash", upgrade = "[E] Upgrades", bench = "[E] Workbench: upgrade a wand", merge = "[E] Spell merging", perks = "[E] Perks", shop = "[E] Trader",
+	orders = "[E] Orders", portal = "[E] Go raiding", locked = "[E] Locked cache: open with a key", merchant = "[E] Wandering trader", wounded = "[E] Lift the wounded onto your back",
 }
 function EX.set_hint( e, text )
 	local c = EntityGetFirstComponentIncludingDisabled( e, "InteractableComponent" )
@@ -272,12 +252,10 @@ function EX.set_hint( e, text )
 	if text and ComponentGetValue2( c, "ui_text" ) ~= text then ComponentSetValue2( c, "ui_text", text ) end
 end
 
--- самовосстановление: если реквизита базы нет (мир пересоздан), ставим его снова
 local function ensure_base()
 	local B = EX.BASE
 	if not DoesWorldExistAt( B.x - 200, B.y - 60, B.x + 200, B.y + 10 ) then return end
 	if G( "LOOK" ) ~= LOOK then
-		-- игра начата со старой базой: перерисовываем комнату на месте (фон чуть ближе прежнего, чтобы закрыл его)
 		S( "LOOK", LOOK )
 		LoadPixelScene( "mods/extraction/files/base.png", "mods/extraction/files/base_visual.png", B.x0, B.y0, "mods/extraction/files/base_bg.png", true, false, {}, 48, true )
 		LoadPixelScene( "mods/extraction/files/wing.png", "mods/extraction/files/wing_visual.png", B.x0 - 512, B.y0, "mods/extraction/files/wing_bg.png", true, false, {}, 48, true )
@@ -334,7 +312,7 @@ local function tick_sites( z, px, py )
 				EntityLoad( "mods/extraction/files/entities/exit.xml", st.x, st.y - 20 )
 			elseif st.t == "vault" then
 				EX.spawn_guard( z, st.x, st.y - 12 )
-				GamePrintImportant( "Хранилище", "Убей стража, чтобы забрать награду" )
+				GamePrintImportant( "Vault", "Kill the guard to take the reward" )
 			elseif st.t == "cache" then
 				EX.drop_cache( z, st.x, st.y - 12 )
 			end
@@ -347,14 +325,13 @@ local function tick_sites( z, px, py )
 				EX.stat( "guards", 1 )
 				EX.count( "guards" )
 				EX.open_vault( z, st.x, st.y - 12 )
-				GamePrintImportant( "Страж повержен", "Награда ждёт в хранилище" )
+				GamePrintImportant( "Guard defeated", "The reward awaits in the vault" )
 			end
 		end
 	end
 	if changed then save_sites( s ) end
 end
 
--- раз в секунду
 local function tick_raid( player )
 	if GameGetFrameNum() % 60 ~= 0 then return end
 	local R, z = EX.raid_cfg(), EX.zone()
@@ -365,11 +342,10 @@ local function tick_raid( player )
 	tick_sites( z, px, py )
 	EX.tick_events_slow( player, z, t )
 
-	-- эвакуация
 	local inside = EX.inside_exit( px, py )
 	local pr = N( "PROGRESS" )
 	if inside then
-		if pr == 0 then GamePrintImportant( "Эвакуация началась", TF( "Продержись {1} секунд у портала", R.extract_time ) ) end
+		if pr == 0 then GamePrintImportant( "Extraction started", TF( "Hold out for {1} seconds by the portal", R.extract_time ) ) end
 		pr = pr + 1
 		if pr % R.extract_wave_every == 2 and pr < R.extract_time - 3 then spawn_wave( z, inside.x, inside.y - 20, z.wave ) end
 		if pr >= R.extract_time then return EX.extract( player ) end
@@ -378,18 +354,17 @@ local function tick_raid( player )
 	end
 	S( "PROGRESS", pr )
 
-	-- тревога
-	if t == R.danger_after - R.danger_warn and t >= R.danger_warn then GamePrintImportant( TF( "Тревога через {1} секунд", R.danger_warn ), EX.exit_hint( px, py ) ) end
+	if t == R.danger_after - R.danger_warn and t >= R.danger_warn then GamePrintImportant( TF( "Alarm in {1} seconds", R.danger_warn ), EX.exit_hint( px, py ) ) end
 	if t >= R.danger_after and ( t - R.danger_after ) % R.danger_every == 0 then
 		local w = N( "WAVES" ) + 1
 		S( "WAVES", w )
-		if w == 1 then GamePrintImportant( "Тебя заметили", TF( "Дальше будет только хуже. {1}", EX.exit_hint( px, py ) ) ) end
+		if w == 1 then GamePrintImportant( "You have been noticed", TF( "It will only get worse. {1}", EX.exit_hint( px, py ) ) ) end
 		spawn_wave( z, px, py, z.wave + math.floor( w / 2 ) )
 	end
 	if t >= R.hunter_after and ( t - R.hunter_after ) % R.hunter_every == 0 then
 		local x, y = FindFreePositionForBody( px + ( Random( 0, 1 ) * 2 - 1 ) * 180, py - 40, 0, 0, 10 )
 		EntityLoad( EX.HUNTER, x or px, y or py - 100 )
-		GamePrintImportant( "Охотник вышел на след", TF( "Беги к порталу. {1}", EX.exit_hint( px, py ) ) )
+		GamePrintImportant( "The hunter is on your trail", TF( "Run to the portal. {1}", EX.exit_hint( px, py ) ) )
 	end
 end
 
@@ -404,7 +379,7 @@ function EX.tick()
 		if EX.tick_escape( player ) then return end
 		EX.tick_loot( player )
 		EX.tick_events( player )
-		if EX.tick_descent( player ) then return end -- спуск важнее эвакуации, даже в ту же секунду
+		if EX.tick_descent( player ) then return end
 		tick_raid( player )
 	end
 end
@@ -416,7 +391,7 @@ function EX.start_run( player )
 	S( "LOOK", LOOK )
 	S( "MARK", 1 )
 	local p = EX.profile()
-	if p.in_raid then p.perks, p.in_raid = {}, false; p.report = { ok = false, left = true, back = EX.return_insured() }; EX.save() end -- бросил вылазку и начал новую игру = погиб
+	if p.in_raid then p.perks, p.in_raid = {}, false; p.report = { ok = false, left = true, back = EX.return_insured() }; EX.save() end
 	SetPlayerSpawnLocation( EX.BASE.spawn_x, EX.BASE.y )
 	EntityApplyTransform( player, EX.BASE.spawn_x, EX.BASE.y )
 	EX.set_gold( player, EX.profile().gold )

@@ -6,6 +6,6 @@
 		gravity.x="0" gravity.y="0" count_min="1" count_max="2" is_emitting="1" offset.y="-28" x_pos_offset_min="-10" x_pos_offset_max="10" y_pos_offset_min="-1" y_pos_offset_max="1"
 		x_vel_min="-3" x_vel_max="3" y_vel_min="-14" y_vel_max="-5" lifetime_min="0.6" lifetime_max="1.6" airflow_force="0.2" airflow_time="1" airflow_scale="0.05" emission_interval_min_frames="8" emission_interval_max_frames="20" >
 	</ParticleEmitterComponent>
-	<InteractableComponent radius="20" name="merge" ui_text="[E] Слияние заклинаний" ></InteractableComponent>
+	<InteractableComponent radius="20" name="merge" ui_text="[E] Spell merging" ></InteractableComponent>
 	<LuaComponent script_interacting="mods/extraction/files/interact.lua" execute_every_n_frame="-1" ></LuaComponent>
 </Entity>

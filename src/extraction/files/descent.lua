@@ -1,18 +1,15 @@
--- Спуск глубже прямо из вылазки: у заряженного портала можно уйти с добычей или рискнуть всем ради большей награды.
--- Сам переход мира - EX.descend (raid.lua), здесь правила, счётчики всей вылазки и кнопка E.
 EX.DESCENT = {
-	charge = 8,       -- сколько секунд держать портал, чтобы открылся спуск (но не больше половины эвакуации)
-	arm = 4,          -- сколько секунд ждём второе нажатие E
+	charge = 8,
+	arm = 4,
 	max_depth = 8,
-	sooner = 0.8,     -- тревога и охотник приходят раньше: множитель за каждый спуск
-	sooner_min = 45,  -- но не раньше этой секунды
-	gold = 0.5,       -- прибавка к вынесенному золоту за каждый спуск
-	heal = 0.3,       -- доля здоровья при прибытии на новый уровень
-	heal_boon = 0.6,  -- с наградой «breath»
+	sooner = 0.8,
+	sooner_min = 45,
+	gold = 0.5,
+	heal = 0.3,
+	heal_boon = 0.6,
 }
 local D = EX.DESCENT
 local KEY_E = 8
--- счётчики всей вылазки, копятся по уровням
 local COUNTERS = { "guards", "bosses", "locked", "saved", "meteors", "bought", "graves" }
 
 local function G( k, d ) return EX.G( k, d ) end
@@ -20,19 +17,16 @@ local function S( k, v ) EX.S( k, v ) end
 local function N( k, d ) return EX.N( k, d ) end
 
 function EX.descents() return N( "DESCENTS" ) end
--- TIME считается заново на каждом уровне, TTIME - время пройденных уровней
 function EX.total_time() return N( "TTIME" ) + N( "TIME" ) end
 
 function EX.count( key, n ) S( "CNT_" .. key, N( "CNT_" .. key ) + ( n or 1 ) ) end
 function EX.counted( key ) return N( "CNT_" .. key ) end
 
--- при старте вылазки и после неё
 function EX.reset_descent()
 	S( "DESCENTS", 0 ); S( "TTIME", 0 ); S( "LEVELS", "" ); S( "LVL_KILLS", 0 ); S( "GUARD_ZONE", 0 ); S( "HEAL", 0 )
 	for _, k in ipairs( COUNTERS ) do S( "CNT_" .. k, 0 ) end
 end
 
--- во сколько начинаются тревога и охотник на этом уровне
 function EX.sooner( v )
 	local n = EX.descents()
 	if n == 0 then return v end
@@ -41,17 +35,14 @@ end
 
 function EX.charge_time() return math.min( D.charge, math.floor( EX.raid_cfg().extract_time / 2 ) ) end
 
------------------------------------------------------------------- уровни
-
 function EX.levels()
 	local raw = G( "LEVELS" )
 	return raw ~= "" and EX.deserialize( raw ) or {}
 end
 
--- уровень пройден (спуск или эвакуация): запоминаем, что на нём было
 function EX.close_level()
 	local zone, vault = N( "ZONE", 1 ), G( "VAULT" )
-	if vault == "dead" then -- страж убит, а хранилище ещё не успело открыться
+	if vault == "dead" then
 		S( "VAULT", "open" )
 		EX.stat( "guards", 1 )
 		EX.count( "guards" )
@@ -62,7 +53,6 @@ function EX.close_level()
 	S( "LEVELS", EX.serialize( l ) )
 end
 
--- итог всей вылазки для заданий и убежища; вызывать после EX.close_level и EX.finish_events
 function EX.raid_result( loot, keys )
 	local r = { time = EX.total_time(), kills = N( "KILLS" ), loot = loot, zone = N( "ZONE", 1 ), depth = EX.depth(), descents = EX.descents(),
 		cond = false, vault = N( "GUARD_ZONE" ) > 0, keys = keys or 0, levels = EX.levels() }
@@ -71,7 +61,6 @@ function EX.raid_result( loot, keys )
 	return r
 end
 
--- за каждый спуск - сильное заклинание; добавляется и в отчёт
 function EX.descent_reward( player, report )
 	local n = EX.descents()
 	if n == 0 then return end
@@ -85,9 +74,6 @@ function EX.descent_reward( player, report )
 	end
 end
 
------------------------------------------------------------------- портал
-
--- открытый портал, в круге которого стоит точка
 function EX.inside_exit( px, py )
 	local radius = EX.raid_cfg().extract_radius
 	for _, st in ipairs( EX.sites() ) do
@@ -95,7 +81,6 @@ function EX.inside_exit( px, py )
 	end
 end
 
--- куда ведёт спуск: номер зоны и глубина; nil - некуда
 function EX.descent_target()
 	local i, depth = N( "ZONE", 1 ), EX.depth()
 	if EX.zone().arena then return nil end
@@ -105,11 +90,10 @@ function EX.descent_target()
 	return i, depth + 1
 end
 
-local armed -- кадр первого нажатия E
+local armed
 
 function EX.disarm() armed = nil end
 
--- что показать у портала: nil, если игрок не у портала или это арена
 function EX.descent_info( player )
 	local px, py = EntityGetTransform( player )
 	if EX.zone().arena or not EX.inside_exit( px, py ) then return nil end
@@ -122,7 +106,6 @@ function EX.descent_info( player )
 	}
 end
 
--- каждый кадр в вылазке; true - начался спуск
 function EX.tick_descent( player )
 	local info = EX.descent_info( player )
 	if not info or not info.index or info.left > 0 then armed = nil; return false end
@@ -138,9 +121,6 @@ function EX.tick_descent( player )
 	return EX.descend( player )
 end
 
------------------------------------------------------------------- переход
-
--- всё, что остаётся на прежнем уровне: враги, реквизит и брошенные вещи не должны переехать в новый мир
 function EX.clear_level( player )
 	for _, tag in ipairs( { "enemy", "ex_exit", "ex_raid_prop", "ex_key", "projectile" } ) do
 		for _, e in ipairs( EntityGetWithTag( tag ) or {} ) do
@@ -153,7 +133,6 @@ function EX.clear_level( player )
 	end
 end
 
--- по прибытии: новый потолок здоровья (условие могло смениться) и передышка
 function EX.arrive_heal( player )
 	S( "HEAL", 0 )
 	EX.set_health( player, false )

@@ -1,6 +1,3 @@
--- Итоги вылазки: что вынесли или потеряли. Лежат в профиле, поэтому доживают и до новой игры после смерти.
-
--- сколько чего при себе: { id заклинания = штук }, вместе с теми, что в посохах; посохи отдельно
 local function pack( player )
 	local r, c = { cards = {}, wands = 0, items = 0 }, EX.carried( player )
 	local function add( it ) r.cards[it.id] = ( r.cards[it.id] or 0 ) + 1 end
@@ -20,7 +17,6 @@ local function base( ok )
 	return { ok = ok, zone = EX.N( "ZONE", 1 ), depth = EX.depth(), cond = EX.G( "COND" ), time = EX.total_time(), kills = EX.N( "KILLS" ), descents = EX.descents() }
 end
 
--- сначала сильные
 local function sort_cards( l )
 	table.sort( l, function( a, b )
 		local la, lb = EX.spell_level( a.id ), EX.spell_level( b.id )
@@ -29,7 +25,6 @@ local function sort_cards( l )
 	end )
 end
 
--- заклинание, выданное уже при эвакуации (награда за спуски)
 function EX.report_add( r, id )
 	if not EX.profile().seen[id] then r.fresh[id] = true end
 	for _, c in ipairs( r.cards ) do
@@ -39,7 +34,6 @@ function EX.report_add( r, id )
 	sort_cards( r.cards )
 end
 
--- до EX.collect: иначе не узнать, какие заклинания новые
 function EX.report_win( player )
 	local r, now = base( true ), pack( player )
 	local was = EX.deserialize( EX.G( "PACK" ) ) or { cards = {}, wands = 0, items = 0 }

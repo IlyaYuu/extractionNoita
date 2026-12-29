@@ -1,5 +1,3 @@
--- Выполняется внутри Entangled Worlds: связь между игроками и перехват смерти. Вся логика вылазок - в online.lua,
--- разговаривают они через CrossCall.
 local ew_api = dofile_once( "mods/quant.ew/files/api/ew_api.lua" )
 local polymorph = dofile_once( "mods/quant.ew/files/system/polymorph/polymorph.lua" )
 local base64 = dofile_once( "mods/quant.ew/files/resource/base64.lua" )
@@ -17,7 +15,6 @@ util.add_cross_call( "ex_net_poll", function()
 	local m = table.remove( inbox, 1 )
 	if m then return m[1], m[2] end
 end )
--- мой id, id хоста, список игроков строками "id \t сущность \t имя", режим здоровья
 util.add_cross_call( "ex_net_info", function()
 	if not ctx.ready or net.connect_failed then return end
 	local r = {}
@@ -26,30 +23,22 @@ util.add_cross_call( "ex_net_info", function()
 	end
 	return ctx.my_id, ctx.host_id, table.concat( r, "\n" ), tostring( ctx.proxy_opt.game_mode ), ctx.proxy_opt.share_gold and "1" or "0"
 end )
--- перед сменой мира: всё, что синхронизируется и лежит в мире, исчезает
 util.add_cross_call( "ex_net_clean", function()
 	for _, e in ipairs( EntityGetWithTag( "ew_des" ) or {} ) do
 		if EntityGetRootEntity( e ) == e and not EntityHasTag( e, "ew_peer" ) then EntityKill( e ) end
 	end
 end )
--- прокси забывает прежний мир: рельеф, существ и отметки об одноразовых появлениях
 local first_num = nil
 local function world_number( n )
 	first_num = first_num or ctx.proxy_opt.world_num or 0
 	ctx.proxy_opt.world_num = ( first_num + n ) % 60000
 end
 util.add_cross_call( "ex_net_reset", function( n ) world_number( n ); net.proxy_send( "reset_world", "" ) end )
-util.add_cross_call( "ex_net_number", world_number ) -- только номер: прежний мир прокси помнит
--- игру закрыли посреди вылазки и открыли снова: номер мира в ней сброшен, и прокси отбрасывал бы изменения рельефа
+util.add_cross_call( "ex_net_number", world_number )
 function module.on_local_player_spawn() world_number( tonumber( GlobalsGetValue( "EX_NET_WORLD", "0" ) ) or 0 ) end
 
--- Entangled Worlds запоминает детали существ. Босс арены часть своих сразу убирает, и чтение по памяти даёт ошибку каждый кадр;
--- повторная установка той же настройки заставляет всё перечитать
 util.add_cross_call( "ex_net_reread", function() ewext.set_bypass_cache( ModSettingGet( "quant.ew.cache" ) or false ) end )
 
------------------------------------------------------------------- смерть
--- Entangled Worlds превращает погибшего в призрака, а когда погибли все, заканчивает забег. Здесь погибший возвращается на базу,
--- поэтому перехватываем раньше: здоровье возвращаем, а всё остальное делает online.lua.
 local function died()
 	local e = ctx.my_player.entity
 	local dm = EntityGetFirstComponentIncludingDisabled( e, "DamageModelComponent" )
@@ -70,7 +59,6 @@ end
 module.on_world_update_host = check_death
 module.on_world_update_client = check_death
 
--- погиб превращённым: сначала возвращаем настоящее тело
 local function real_body( ent )
 	for _, child in ipairs( EntityGetAllChildren( ent ) or {} ) do
 		local c = EntityGetFirstComponentIncludingDisabled( child, "GameEffectComponent" )
@@ -88,7 +76,6 @@ local function real_body( ent )
 		end
 	end
 end
--- мир меняется, а игрок превращён: превращение заканчивается сразу
 util.add_cross_call( "ex_net_unpoly", function()
 	if not ctx.my_player or not ctx.my_player.currently_polymorphed or GameHasFlagRun( "ew_flag_notplayer_active" ) then return end
 	local body = real_body( ctx.my_player.entity )
@@ -105,9 +92,6 @@ if ctx.cap.health and ctx.cap.health.on_poly_death then
 	end
 end
 
------------------------------------------------------------------- глубина
--- Враги здесь появляются толще. Надбавку получает только что созданный враг, которого сеть ещё не учла: дальше его здоровье
--- передаёт сам Entangled Worlds, и второй раз она не ставится.
 function module.on_new_entity( list )
 	local k = tonumber( GlobalsGetValue( "EX_NET_HPMUL", "1" ) ) or 1
 	local st = GlobalsGetValue( "EX_STATE", "" )

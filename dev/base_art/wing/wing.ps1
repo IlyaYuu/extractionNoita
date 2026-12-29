@@ -1,4 +1,3 @@
-# Draws the hideout wing and carves the doorway into the base picture. Deterministic.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $src = @'
@@ -41,7 +40,6 @@ public static class Wing {
   static bool IsAir(int x, int y) { return In(x,y) && air[y*W+x]; }
   static bool IsSolid(int x, int y) { return In(x,y) && solid[y*W+x]; }
 
-  // ---------------- corridor, in joined coordinates J (wing x = J, base x = J-512) ----------------
   static bool CorAir(int J, int y) { return J >= 452 && J <= 512+60 && y >= 176 && y <= 215; }
   static int Top(int J) { double d = Math.Abs(J-512)/60.0; return 87 - (int)(11*VN(J/13.0, 0.5, 301) + 4*VN(J/5.0, 1.5, 305) - 8*Math.Min(1,d)); }
   static int Bot(int J) { return 246 + (int)(9*VN(J/9.0, 3.5, 302)); }
@@ -50,7 +48,6 @@ public static class Wing {
     return Math.Sqrt(dx*dx+dy*dy);
   }
 
-  // ---------------- shape ----------------
   static int[,] CP = { {55,100},{60,92},{68,77},{80,68},{92,65},{106,68},{118,73},{124,76},{130,70},{142,63},{157,60},{172,63},{184,70},{190,74},{198,66},{210,63},{222,71},{236,62},{256,66},{272,60},{288,70},{304,63},{322,66},{338,73},{352,63},{372,60},{388,66},{404,61},{420,68},{436,71},{446,84},{455,97} };
   static int Ceil(int x) {
     double y = 100;
@@ -61,7 +58,6 @@ public static class Wing {
   static bool AirShape(int x, int y) {
     if (CorAir(x,y)) return true;
     if (x < 55 || x > 455 || y > 215 || y < Ceil(x)) return false;
-    // ragged side walls above head height
     if (y < 170 && (x - 55 < (int)(3*VN(y/7.0, 2.5, 12)) || 455 - x < (int)(3*VN(y/7.0, 8.5, 13)))) return false;
     return true;
   }
@@ -86,7 +82,6 @@ public static class Wing {
   static int Cell(int x, int y) { int a, b; return CellAt(x,y,out a,out b); }
 
   static bool Band(int J, int y) { return J >= 452 && J <= 587 && y >= Top(J) && y <= Bot(J); }
-  // ragged outer columns next to the seam
   static bool Trim(int J, int y) { int d = J < 512 ? 511-J : J-512; return d < 7*VN(y/8.0, J < 512 ? 1.5 : 5.5, 303); }
 
   static void Shape() {
@@ -123,7 +118,6 @@ public static class Wing {
   }
   static void Acc(int x, int y, int w, int h) { for (int j=y;j<y+h;j++) for (int i=x;i<x+w;i++) if (IsSolid(i,j)) accent[j*W+i] = true; }
 
-  // ---------------- front layer ----------------
   static void VP(int x, int y, int c) { if (IsSolid(x,y)) vis[y*W+x] = c; }
 
   class Ashlar {
@@ -158,7 +152,6 @@ public static class Wing {
     if ((u < 3 && v < 3 && u+v < 3 && id%3 == 0) || (u > w-4 && v > h-4 && id%4 == 1)) tone = 3;
     return tone;
   }
-  // rough dug rock; seam flags come from the neighbouring cells so it is a pure function of (J,y)
   static int RockTone(int J, int y, float d) {
     int c = Cell(J,y);
     bool seamB = Cell(J,y+1) != c, seamR = Cell(J+1,y) != c, seamT = Cell(J,y-1) != c, seamL = J > 0 && Cell(J-1,y) != c;
@@ -180,7 +173,6 @@ public static class Wing {
       if (lining[i]) vis[i] = St(LiningTone(x,y));
       else {
         float d = dist[i]; int tone = RockTone(x,y,d);
-        // freshly dug edge
         if (d < 1.5) tone = IsAir(x,y-1) ? 11 : IsAir(x,y+1) ? 3 : 8;
         else if (d < 2.5 && IsAir(x,y+2)) tone = Math.Max(2, tone-2);
         vis[i] = St(tone);
@@ -223,7 +215,6 @@ public static class Wing {
     new string[]{".#.","###","#.#",".#.",".#."}, new string[]{"##.","..#",".#.","#..",".##"} };
   static int[] Plots = { 92,157,222,290,355,420 };
 
-  // paving lip and rune frieze, identical on both sides of the seam
   static int FloorColour(int J, int y) {
     int tone;
     if (y == 216) tone = 13;
@@ -236,11 +227,9 @@ public static class Wing {
     else if (y == 228) tone = 7;
     else tone = 2;
     int c = St(tone);
-    // joints
     int cellJ = J/23, jx = cellJ*23 + 4 + Hash(cellJ,0,54)%14;
     if (J == jx) { if (y == 216) c = St(9); if (y == 217) c = St(5); if (y == 218) c = St(3); }
     if (J == jx+1) { if (y == 217) c = St(12); if (y == 218) c = St(10); }
-    // runes every 8 px, phase of the hall
     int k = (J+6)/8, i = J - (k*8-6), j = y-221;
     var g = Runes[Hash(k,0,61)%Runes.Length]; bool gold = Hash(k,1,62)%9 == 0;
     if (i >= 0 && i < 3) {
@@ -252,7 +241,6 @@ public static class Wing {
 
   static void Floor() {
     for (int x = 48; x < W; x++) for (int y = 216; y <= 229; y++) if (IsSolid(x,y)) vis[y*W+x] = FloorColour(x,y);
-    // machine plots: big dressed slabs with iron brackets and an emblem in place of the runes
     for (int p = 0; p < 6; p++) {
       int cx = Plots[p], x0 = cx-27, x1 = cx+27;
       for (int x = x0; x < x1; x++) {
@@ -272,7 +260,6 @@ public static class Wing {
     }
   }
 
-  // one flat relieving arch over the whole corridor, a pure function of (J,y)
   static int ArchPixel(int J, int y) {
     double px = J+0.5-511, py = y+0.5-253, d = Math.Sqrt(px*px+py*py), a = Math.Atan2(px,-py);
     if (y >= 176 || Math.Abs(px) > 62 || d < 87 || d > 101) return 0;
@@ -285,7 +272,6 @@ public static class Wing {
     return St(tone);
   }
   static void Stubs() {
-    // ends of the ceiling timbers, with an iron strap
     foreach (int sx in new int[]{124,190,256,322,388}) {
       int cy = Ceil(sx);
       for (int y = cy-9; y <= Ceil(sx)+1; y++) for (int x = sx-7; x < sx+7; x++) {
@@ -298,7 +284,6 @@ public static class Wing {
       }
       VP(sx-1,cy-6,MT[5]);
     }
-    // posts shoring the side walls
     foreach (int px in new int[]{47}) for (int y = 96; y < 176; y++) for (int q = 0; q < 6; q++) {
       int x = px+q; if (!IsSolid(x,y)) continue;
       
@@ -341,7 +326,6 @@ public static class Wing {
     }
   }
 
-  // ---------------- back wall ----------------
   static void P(int x, int y, int c) { if (In(x,y) && bg[y*W+x] != 0) bg[y*W+x] = c; }
   static void Box(int x0, int y0, int w, int h, int c) { for (int y=y0;y<y0+h;y++) for (int x=x0;x<x0+w;x++) P(x,y,c); }
   static void Bev(int x0, int y0, int w, int h, int mid, int hi, int lo) { Box(x0,y0,w,h,mid); Box(x0,y0,w,1,hi); Box(x0,y0,1,h,hi); Box(x0,y0+h-1,w,1,lo); Box(x0+w-1,y0,1,h,lo); }
@@ -358,7 +342,6 @@ public static class Wing {
       double rough = VN(x/26.0, y/19.0, 111) + 0.25*VN(x/7.0, y/7.0, 112) + (x > 200 ? 0.08 : -0.1);
       int tone;
       if (rough > 0.68) {
-        // bare rock where the masonry has fallen
         int c = Cell(x,y);
         tone = 3 + (Hash(c,0,113)%3 == 0 ? 1 : 0);
         if (Cell(x,y+1) != c || Cell(x+1,y) != c) tone = 1;
@@ -392,7 +375,6 @@ public static class Wing {
     }
   }
 
-  // quiet, darker wall behind each machine
   static void Calm() {
     foreach (int cx in Plots) for (int y = 154; y < 216; y++) for (int x = cx-31; x < cx+31; x++) {
       int u,v,w,h,id; big.At(x+177,y,out u,out v,out w,out h,out id);
@@ -401,7 +383,6 @@ public static class Wing {
       else if (v == 0 && Hash(x/5,y,121)%3 != 0) c = C("3a342a");
       else if (Hash(x,y,122)%31 == 0) c = C("2a2620");
       if ((u < 2 && v < 2 && id%2 == 0) || (u > w-4 && v > h-4 && id%3 == 0)) c = C("2a2620");
-      // patches of bare dug rock
       if (VN(x/17.0,y/13.0,123) > 0.7) {
         int q = Cell(x,y); c = Hash(q,0,124)%2 == 0 ? C("302c25") : C("35302a");
         if (Cell(x,y+1) != q || Cell(x+1,y) != q) c = C("26231e"); else if (Cell(x,y-1) != q) c = C("3a342a");
@@ -410,7 +391,6 @@ public static class Wing {
       if (y >= 204) c = Darken(c, y >= 212 ? 0.88 : 0.95);
       P(x,y,c);
     }
-    // faint chalk notes of the owner above each plot
     int ch = C("514a3a");
     for (int p = 0; p < 6; p++) {
       int cx = Plots[p], y = 161;
@@ -418,7 +398,6 @@ public static class Wing {
       for (int j = 0; j < 5; j++) for (int i = 0; i < 3; i++) { if (g[j][i] == '#') P(cx-6+i,y+j,ch); if (g2[j][i] == '#') P(cx+3+i,y+j,ch); }
       for (int i = -8; i <= 8; i++) if (Hash(i,p,125)%5 != 0) P(cx+i,y+7,ch);
     }
-    // sagging cables tacked under the header
     int[] ends = {60,121,187,253,319,385,449};
     for (int k = 0; k < 6; k += 1) if (k != 1 && k != 4) for (int x = ends[k]+3; x < ends[k+1]; x++) { double t = (x-ends[k])/(double)(ends[k+1]-ends[k]); P(x, 154 + (int)(Math.Sin(t*Math.PI)*(4+k%3*2)), C("1c1a17")); }
   }
@@ -434,7 +413,6 @@ public static class Wing {
   static void Bolt(int x, int y) { P(x,y,MT[4]); P(x+1,y,MT[2]); P(x,y+1,MT[2]); P(x+1,y+1,WD[0]); }
 
   static void Frame() {
-    // header beam carrying the upper wall, posts between the plots
     Timber(56, 147, 400, 6, 131, false); Shade(56,153,400,2,0.66);
     foreach (int px in new int[]{124,190,256,322,388}) {
       Shade(px+3,153,3,63,0.72);
@@ -485,7 +463,7 @@ public static class Wing {
     while (x < x1-2) {
       int w = r.Next(2,5), h = r.Next(8,13); var c = cols[r.Next(4)]; int i = c.Length > 5 ? 3 : 1;
       if (r.Next(9) == 0) { x += r.Next(2,5); continue; }
-      if (r.Next(11) == 0 && x+9 < x1) { // flat stack
+      if (r.Next(11) == 0 && x+9 < x1) {
         for (int k = 0; k < 3; k++) { Box(x+k%2, floor-3-k*3, 8, 2, cols[(k+1)%3][2]); Box(x+k%2, floor-1-k*3, 8, 1, PP[0]); }
         x += 10; continue; }
       Box(x, floor-h, w, h, c[i+1]); Box(x+w-1, floor-h, 1, h, c[i]); Box(x, floor-h, w, 1, c[i+2 < c.Length ? i+2 : i+1]);
@@ -496,7 +474,6 @@ public static class Wing {
 
   static void Chain(int x, int y0, int y1) { for (int y = y0; y < y1; y++) P(x + (y%3==0 ? 1 : 0), y, MT[y%3==0 ? 2 : 4]); }
 
-  // ---- upper wall, plot by plot
   static void PortalRunes() {
     int cx = 92, cy = 111;
     for (int y = cy-33; y <= cy+33; y++) for (int x = cx-33; x <= cx+33; x++) {
@@ -517,25 +494,20 @@ public static class Wing {
       var g = Runes[(k*5+1)%Runes.Length];
       for (int j = 0; j < 5; j++) for (int i = 0; i < 3; i++) if (g[j][i] == '#') P(x-1+i, y-2+j, k%4 == 1 ? MG[3] : C("76579c"));
     }
-    // star in the middle, partly worn
     for (int k = 0; k < 8; k++) { double a = -Math.PI/2 + k*Math.PI/4, b = a + Math.PI/2; Line(cx+Math.Cos(a)*13, cy+Math.Sin(a)*13, cx+Math.Cos(b)*13, cy+Math.Sin(b)*13, C("594273")); }
     Box(cx-2,cy-2,4,4,MG[1]); Box(cx-1,cy-1,2,2,MG[2]);
-    // chips out of the ring
     foreach (int[] q in new int[][]{ new int[]{-27,-9,4}, new int[]{19,23,5} }) Disc(cx+q[0], cy+q[1], q[2], St(2));
-    // cable from the ring down into the header
     for (int y = 137; y < 147; y++) { P(68+(y<141?1:0), y, MT[1]); P(116-(y<141?1:0), y, MT[1]); }
     Line(72,129,69,137,MT[1]); Line(112,129,115,137,MT[1]);
   }
 
   static void Mine() {
     int cx = 157, cy = 103;
-    // ore seam crossing the wall
     for (int k = 0; k < 190; k++) {
       double t = k/190.0; int x = 160 + (int)(34*t), y = 146 - (int)(72*t) + (int)((VN(k/13.0,0.5,171)-0.5)*14);
       int r = 3 + (int)(3*VN(k/9.0,3.5,172));
       for (int j = -r; j <= r; j++) { int h = Hash(x,y+j,173)%23; P(x,y+j, j == -r ? St(5) : j == r ? St(2) : h == 0 ? GD[3] : h < 3 ? GD[2] : h == 3 ? C("8a5038") : h < 8 ? St(2) : C("1c1a17")); }
     }
-    // large gear of the winch
     for (int y = cy-27; y <= cy+27; y++) for (int x = cx-27; x <= cx+27; x++) {
       double px = x+0.5-cx, py = y+0.5-cy, d = Math.Sqrt(px*px+py*py), ang = Math.Atan2(py,px);
       double s = (ang+Math.PI)/(Math.PI/7); double f = s-Math.Floor(s);
@@ -553,16 +525,13 @@ public static class Wing {
     }
     for (int k = 0; k < 6; k++) Bolt((int)(cx+Math.Cos(k*Math.PI/3+0.5)*18.5)-1, (int)(cy+Math.Sin(k*Math.PI/3+0.5)*18.5)-1);
     Disc(cx,cy,5.5,MT[0]); Disc(cx-0.4,cy-0.4,4.5,GD[1]); Disc(cx-1,cy-1,2.5,GD[2]); P(cx-2,cy-2,GD[3]);
-    // rope and bucket
     for (int y = cy; y < 131; y++) P(cx+16, y, y%2==0 ? PP[0] : WD[4]);
     Obj(cx+10, 131, new string[]{"..mmmmmmm..",".M.......m.","MMMMMMMMMMm","wWWwWWwWWwv",".WwvWwvWwv.",".mmmmmmmmm.","..wwvwwvv..","..vvvvvvv.."}, Pal());
-    // mine cart with ore on the header
     Obj(143, 135, new string[]{"....Y..t.......","..tsTYTsst.y...",".sssTsYssTsss..","MMMMMMMMMMMMMMm","mwwwwnwwwwnwwwm",".mwwwnwwwwnwwm.",".mmmmnmmmmnmmm.","..nnnnnnnnnnn..","..kMMk...kMMk..","..MmmM...MmmM..","...kk.....kk..."}, Pal());
     Box(130,146,56,1,MT[4]); for (int x = 132; x < 186; x += 7) Box(x,146,2,1,WD[1]);
   }
 
   static void Lookout() {
-    // pinned map
     int x0 = 197, y0 = 88, w = 50, h = 34;
     Shade(x0+2,y0+3,w,h,0.6);
     for (int y = y0; y < y0+h; y++) for (int x = x0; x < x0+w; x++) {
@@ -579,11 +548,9 @@ public static class Wing {
     Line(236,92,240,96,RD[4]); Line(240,92,236,96,RD[4]);
     Box(204,96,3,3,WD[3]); P(205,95,WD[3]); Box(214,108,3,2,GN[0]); Box(222,99,2,2,St(5)); Box(228,113,4,2,St(5));
     foreach (int[] p in new int[][]{ new int[]{x0+1,y0+1}, new int[]{x0+w-3,y0+1}, new int[]{x0+1,y0+h-3} }) { Box(p[0],p[1],2,2,MT[4]); P(p[0]+1,p[1]+1,MT[1]); }
-    // shelf with the spyglass
     Shelf(197,137,52);
     Obj(200,126,new string[]{"............yY..","........mMMyYYYy","....yYMMMMMMmYYy",".yYYyYYmmmmm.yy.","yYYmyymm........","yy.mm..W........",".....W.wW.......","....W..w.W......","...W...w..W.....","..W....w...W....",".W.....v....v..."}, Pal());
     Obj(220,131,Scroll,Pal()); Obj(222,128,Scroll,Pal()); Obj(234,131,JarB,Pal()); Obj(241,131,Jar,Pal());
-    // compass rose carved above
     for (int k = 0; k < 8; k++) { double a = k*Math.PI/4; double L = k%2 == 0 ? 8 : 4.5; Line(222, 79, 222+Math.Cos(a)*L, 79+Math.Sin(a)*L, St(k >= 4 ? 9 : 7)); }
     Box(221,78,3,3,GD[1]); P(221,78,GD[2]);
   }
@@ -620,18 +587,15 @@ public static class Wing {
     foreach (int y in new int[]{108,126,144}) { Box(x0,y,x1-x0,1,WD[6]); Box(x0,y+1,x1-x0,1,WD[4]); Box(x0,y+2,x1-x0,1,WD[1]); Shade(x0+3,y+3,x1-x0-6,2,0.6); }
     Timber(x0-2,y0-2,4,59,215,true); Timber(x1-2,y0-2,4,59,216,true); Timber(x0-4,y0-5,x1-x0+8,4,217,false);
     Obj(277,y0-11,Skull,Pal()); Obj(298,y0-11,JarR,Pal()); Obj(305,y0-11,Flask,Pal());
-    // quill rack and pinned page beside the case
     Bev(316,112,11,14,PP[1],PP[2],PP[0]); for (int k = 0; k < 4; k++) Box(318,115+k*3,6+(k%2),1,PP[0]); P(321,112,RD[4]);
   }
 
   static void Forge() {
     int cx = 355;
-    // coal and ore in the wall above
     for (int k = 0; k < 90; k++) {
       int x = 326 + k*56/90, y = 74 + (int)(12*VN(k/17.0,0.5,221)) + k/9; int r = 1 + (int)(4*VN(k/8.0,2.5,222));
       for (int j = -r; j <= r; j++) P(x,y+j, j == -r ? St(5) : Hash(x/2,(y+j)/2,223)%13 == 0 ? GD[2] : Hash(x,y+j,224)%19 == 0 ? MT[3] : C("1c1a17"));
     }
-    // chimney and hood
     for (int y = 60; y < 147; y++) {
       int hw = y < 112 ? 9 : y < 132 ? 9 + (int)((y-112)*0.8) : 25;
       if (y >= 141) hw = 27;
@@ -649,14 +613,12 @@ public static class Wing {
     for (int x = cx-24; x < cx+27; x += 8) Bolt(x,143);
     Box(cx-11,108,22,3,MT[2]); Box(cx-11,108,22,1,MT[4]); Box(cx-11,76,22,3,MT[2]); Box(cx-11,76,22,1,MT[4]);
     Box(cx-20,147,40,1,C("7a4020")); Box(cx-14,148,28,1,C("5a3020"));
-    // furnace mouth emblem, dull ember glow
     Disc(cx,128,7,MT[1]); Disc(cx,128,5.5,C("3a1a12")); Box(cx-3,129,6,3,C("7a3018")); Box(cx-2,130,3,2,C("a85a22")); for (int q = -4; q <= 4; q+=3) Box(cx+q,123,1,11,MT[3]);
     Chain(325,80,128); Obj(321,128,Tongs,Pal());
     Obj(374,118,Hammer,Pal()); P(377,116,MT[5]); P(377,117,MT[3]);
   }
 
   static void Duct() {
-    // air duct from the chimney to the wing's doorway
     int y0 = 82;
     for (int x = 364; x < 456; x++) for (int j = 0; j < 8; j++) {
       int t = j == 0 ? 4 : j == 1 ? 3 : j < 6 ? 2 : j == 6 ? 1 : 0;
@@ -666,9 +628,7 @@ public static class Wing {
     }
     Shade(365,90,91,3,0.68);
     foreach (int x in new int[]{371,441}) { Chain(x,64,y0); }
-    // louvred outlet
     Bev(434,90,14,9,MT[2],MT[4],MT[0]); for (int k = 0; k < 3; k++) { Box(436,92+k*2,10,1,MT[0]); }
-    // pipe from the outlet down to the header
     for (int y = 99; y < 147; y++) { P(445,y,MT[4]); P(446,y,MT[3]); P(447,y,MT[2]); P(448,y,MT[0]); if (y%24 == 2) { Box(444,y,6,3,MT[3]); Box(444,y,6,1,MT[5]); } }
     Disc(446.5,122,4.5,RD[1]); Disc(446.5,122,3.5,RD[3]); Disc(446.5,122,2,MT[1]); P(446,121,MT[4]);
   }
@@ -682,18 +642,15 @@ public static class Wing {
       if (d > 21.5) { P(x,y,St(up ? 10 : 2)); continue; }
       if (d > 16.5) { double s = (ang+Math.PI)/(Math.PI/6); double f = s-Math.Floor(s); int tone = 7 + Hash((int)s,0,241)%2; if (f < 0.09) tone = 3; P(x,y,St(tone)); continue; }
       if (d > 15) { P(x,y,St(up ? 2 : 9)); continue; }
-      // night sky lit violet
       double n = d/15 + (VN(x/4.0,y/4.0,242)-0.5)*0.35;
       int c = n < 0.35 ? MG[3] : n < 0.62 ? MG[2] : n < 0.9 ? MG[1] : MG[0];
       if (Hash(x,y,243)%29 == 0) c = MG[4];
-      // tracery: eight-pointed star of lead
       double a8 = Math.Abs(((ang/(Math.PI/4))%1+1.5)%1 - 0.5);
       double edge = 6 + 9*Math.Max(0, 1 - a8*2.6);
       if (Math.Abs(d-edge) < 0.8 || Math.Abs(d-4.5) < 0.6) c = MT[0];
       if (d < 3) c = d < 1.6 ? C("ffffff") : MG[4];
       P(x,y,c);
     }
-    // violet light on the surrounding stones
     for (int y = cy-32; y <= cy+32; y++) for (int x = cx-32; x <= cx+32; x++) {
       if (!In(x,y) || bg[y*W+x] == 0 || y >= 147) continue;
       double d = Math.Sqrt((x-cx)*(x-cx)+(y-cy)*(y-cy)); if (d <= 23 || d > 31) continue;
@@ -701,11 +658,9 @@ public static class Wing {
       int c = bg[y*W+x]; int r = (c>>16)&255, g = (c>>8)&255, b = c&255;
       bg[y*W+x] = unchecked((int)0xFF000000) | (Math.Min(255,r+9)<<16) | (g<<8) | Math.Min(255,b+22);
     }
-    // herbs drying on a cord
     for (int x = 392; x < 449; x++) P(x, 70 + 18 + (int)(Math.Sin((x-392)/57.0*Math.PI)*4) + 6, PP[0]);
     int[] hx = {394,400,441,446};
     for (int k = 0; k < 4; k++) { int y = 95 + (k == 1 || k == 2 ? 2 : 0); var r = new Random(250+k); for (int j = 0; j < 14; j++) { int w = j < 3 ? 0 : 1 + j/5; for (int i = -w; i <= w; i++) if (j < 3 || r.Next(3) != 0) P(hx[k]+i, y+j, j < 3 ? PP[0] : k == 2 ? (j > 10 ? RD[3] : MS[2+r.Next(2)]) : MS[2+r.Next(3)]); } }
-    // bench shelf with glassware and a tube from it up to the window frame
     Shelf(392,140,51);
     Obj(396,134,Flask,Pal()); Obj(404,134,Jar,Pal()); Obj(428,134,JarR,Pal()); Obj(436,134,JarB,Pal());
     Line(398,133,398,127,C("7a808b")); Line(398,127,405,125,C("7a808b")); Line(405,125,405,133,C("5f7f70"));
@@ -728,22 +683,18 @@ public static class Wing {
   }
 
   static void Clutter() {
-    // low, dim things in the gaps between plots
     Crate(116,201,15,15); Crate(119,190,11,11);
     Crate(249,203,14,13);
     Obj(315,206,Sack,Pal()); Crate(382,200,14,16);
     Obj(184,206,Sack,Pal());
     Shade(112,186,24,30,0.85); Shade(245,200,22,16,0.85); Shade(310,202,20,14,0.8); Shade(379,197,20,19,0.85); Shade(180,203,20,13,0.8);
-    // mouse hole
     for (int y = 207; y < 216; y++) for (int x = 134; x < 147; x++) { double px = x+0.5-140, py = y+0.5-213; if (py > 0 ? Math.Abs(px) < 5 : px*px+py*py < 25) P(x,y,C("14100f")); else if (py > 0 ? Math.Abs(px) < 6.5 : px*px+py*py < 42) P(x,y,St(py < 0 ? 7 : 5)); }
   }
 
   static void CorridorBg() {
     for (int y = 156; y < 232; y++) for (int x = 456; x < W; x++) if (bg[y*W+x] != 0) bg[y*W+x] = CorBg(x,y);
-    // door frame where the corridor leaves the room
     Timber(451,156,5,60,452,true); Bolt(452,178); Bolt(452,208);
   }
-  // back wall of the corridor, a pure function of (J,y) so both pictures agree at the seam
   static int CorBg(int J, int y) {
     int u,v,w,h,id; big.At(J,y,out u,out v,out w,out h,out id);
     int tone = 4 + (id%5 == 0 ? 1 : 0); if (id%7 == 2) tone = 3;
@@ -777,7 +728,6 @@ public static class Wing {
       int k = 1; while (k <= 9 && air[(y-k)*W+x]) k++;
       if (k <= 3) Shade(x,y,1,1,0.55); else if (k <= 6) Shade(x,y,1,1,0.72); else if (k <= 9) Shade(x,y,1,1,0.87);
     }
-    // roots like cables, hanging from the broken roof
     int[][] roots = { new int[]{70,26}, new int[]{74,14}, new int[]{139,12}, new int[]{177,9}, new int[]{204,30}, new int[]{208,17}, new int[]{243,21}, new int[]{279,26}, new int[]{283,12}, new int[]{340,17}, new int[]{399,13}, new int[]{443,30}, new int[]{438,16} };
     foreach (var t in roots) { int x = t[0], y = Ceil(x); for (int k = 0; k < t[1]; k++) { P(x,y+k,WD[k < t[1]/2 ? 3 : 5]); if (k < t[1]/3) P(x+1,y+k,WD[2]); if (r.Next(3)==0) x += r.Next(2)*2-1; if (r.Next(4)==0) P(x+(r.Next(2)*2-1), y+k, MS[2+r.Next(2)]); } }
     for (int i = 0; i < W*H; i++) if (bg[i] != 0) { int c = bg[i]; int lum = (((c>>16)&255)*30 + ((c>>8)&255)*59 + (c&255)*11)/100; if (lum < 25) bg[i] = lum < 19 ? C("1c1a17") : c; }
@@ -792,7 +742,6 @@ public static class Wing {
     Finish();
   }
 
-  // ---------------- io ----------------
   static void Save(int[] px, int w, int h, string path) {
     var b = new Bitmap(w,h,PixelFormat.Format32bppArgb);
     var d = b.LockBits(new Rectangle(0,0,w,h), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
@@ -807,7 +756,6 @@ public static class Wing {
   }
   static int[] L(string p) { int w,h; return Load(p, out w, out h); }
 
-  // ---------------- doorway in the base picture ----------------
   static void Base(string arch, string dir) {
     var m = L(arch+"/base.png"); var v = L(arch+"/base_visual.png"); var g = L(arch+"/base_bg.png");
     var om = (int[])m.Clone();
@@ -826,12 +774,10 @@ public static class Wing {
       if (!sol) continue;
       double dc = CorDist(J,y);
       bool lin = dc <= 11 || (y >= 216 && y <= 229);
-      // columns at the seam are redrawn so both pictures use one texture
       bool seam = x < 8 + 16*VN(y/7.0, 2.5, 304) && y >= Top(J)-3 && y <= Bot(J)+3;
       if (lin) { m[i] = LINE; v[i] = (y >= 216 && y <= 229) ? FloorColour(J,y) : St(LiningTone(J,y)); }
       else if (fresh || seam) { m[i] = ROCK; v[i] = St(RockTone(J,y,(float)dc)); }
       else continue;
-      // back wall behind the thin edge of the shell
       g[i] = dc <= 4.5 ? CorBg(J, Math.Max(176, Math.Min(215,y))) : (x < 40 ? 0 : g[i]);
     }
     var keepV = vis; var keepS = solid; vis = v; var s = new bool[W*H]; for (int i = 0; i < W*H; i++) s[i] = m[i] != 0 && m[i] != AIR; solid = s;
@@ -878,7 +824,6 @@ public static class Wing {
     Blit(comp,1024,H,dir+"/hide_lamp.png",476,176,0,0,0,0); Blit(comp,1024,H,decor+"/base_lantern_flame.png",477,181,0,0,7,8);
     Blit(comp,1024,H,dir+"/hide_mouse.png",134,206,32,0,16,10);
     Save(comp,1024,H,dir+"/comp.png");
-    // machine and player silhouettes, to judge readability only
     foreach (int cx in Plots) for (int y = 154; y < 216; y++) for (int x = cx-29; x < cx+29; x++) {
       bool edge = y == 154 || x == cx-29 || x == cx+28;
       bool body = y > 172 && Math.Abs(x-cx) < 22;
@@ -892,8 +837,6 @@ public static class Wing {
 Add-Type -TypeDefinition $src -ReferencedAssemblies System.Drawing
 $dir = $PSScriptRoot -replace '\\','/'
 $sp = ($dir -replace '/stage2/A1$','')
-
-# ---- small sprites of the wing
 function New-Art($path, $frames, $pal) {
   $h = $frames[0].Count; $w = $frames[0][0].Length
   $b = [Drawing.Bitmap]::new($w * $frames.Count, $h)

@@ -1,4 +1,3 @@
--- языки. Сегмент = любая буква + код языка (Lde, Lfr...): язык игры задаёт config.xml. Ищет непереведённое, наложения, выход за рамки, обрезанное.
 TT = TT or { step = 1, wait = 0 }
 local function log( s ) local h = io.open( "ex_test.log", "a" ); h:write( GameGetFrameNum() .. " " .. tostring( s ) .. "\n" ); h:close() end
 local h = io.open( "seg.txt" ); local SEG = h:read( "*l" ); h:close()
@@ -8,11 +7,11 @@ local function P() return EX.profile() end
 local function site( t ) for _, s in ipairs( EX.sites() ) do if s.t == t then return s end end end
 local function check( n, ok, extra ) log( ( ok and "PASS " or "FAIL " ) .. n .. ( extra ~= nil and " | " .. tostring( extra ) or "" ) ) end
 
------------------------------------------------- наблюдение
 local seen = {}
 local function once( kind, s ) local k = kind .. "|" .. TT.page .. "|" .. s; if not seen[k] and not seen[kind .. s] then seen[k] = true; seen[kind .. s] = true; log( kind .. " [" .. TT.page .. "] " .. ( string.gsub( s, "\n", "\\n" ) ) ) end end
 local function cyr( s ) return string.find( s, "[\208\209][\128-\191]" ) end
-local function leak( s, where ) if type( s ) == "string" and EX.lang ~= "ru" and cyr( s ) then once( "LEAK", ( where or "" ) .. s ) end end
+local OWN_SCRIPT = { ru = true, zh = true, ja = true, ko = true }
+local function leak( s, where ) if type( s ) == "string" and ( EX.lang ~= "ru" and cyr( s ) or TR( s ) ~= s or OWN_SCRIPT[EX.lang] and string.find( s, "%l%l %l%l" ) ) then once( "LEAK", ( where or "" ) .. s ) end end
 if not TT.hook then
 	TT.hook, TT.page = true, "-"
 	local text, panel, fit, hit, begin, finish = UI.text, UI.panel, UI.fit, UI.hit, UI.begin, UI.finish
@@ -74,7 +73,6 @@ local function seed( p )
 	s.hide = { lv = { alchemy = 2, forge = 1, scribe = 2, lookout = 3, mine = 1 }, tank = { water = 1400, blood = 700, oil = 300, magic_liquid_berserk = 200 } }
 	EX.save()
 end
--- каждую страницу смотрим, потом наводим курсор на всё по очереди
 local function page( n, tag )
 	add( 3, function() TT.page = tag or n; EX.S( "PANEL", n ) end )
 	add( 14, function() TT.look = true end )
@@ -83,18 +81,17 @@ local function page( n, tag )
 	add( 1, function() TT.i = TT.i + 1; TT.hover = TT.keys[TT.i]; if TT.hover then TT.step = TT.step - 1 end end )
 	add( 2, function() TT.hover = nil end )
 end
-add( 100, function( p ) log( "START язык " .. EX.lang .. " игра " .. EX.game_lang() .. " выбор " .. EX.lang_choice() ); check( "язык выбран сам", EX.lang == ( SEG == "M" and EX.game_lang() or string.sub( SEG, 2 ) ) ) end )
+add( 100, function( p ) log( "START language " .. EX.lang .. " game " .. EX.game_lang() .. " choice " .. EX.lang_choice() ); check( "language chosen automatically", EX.lang == ( SEG == "M" and EX.game_lang() or string.sub( SEG, 2 ) ) ) end )
 add( 5, seed )
 add( 40, function( p ) for _, w in ipairs( EX.carried( p ).wands ) do if EX.item_value( EX.read_item( w ) ) > 0 then EX.save_blueprint( w ); EX.set_insured( w, true ) end end; table.insert( P().blueprints, { "SPEED", "HEAVY_BULLET", "BOMB", "DAMAGE", "NOLLA" } ); if not P().shop[1] then EX.stock_shop() end; EX.S( "MARK", 0 )
-	-- тексты, до которых страницами не добраться
 	for _, q in ipairs( EX.QUESTS ) do for _, st in ipairs( q.steps ) do leak( TR( EX.quest_text( st.goal ) ) ); leak( TR( st.text ) ); for _, w in ipairs( st.reward ) do local d = EX.quest_describe( w ); leak( TR( d.name ) ); leak( TR( d.short ) ); leak( TR( d.desc ) ) end end end
 	for _, g in ipairs( { { t = "kills", n = 3 }, { t = "saved", n = 2 }, { t = "meteors", n = 2 }, { t = "time", sec = 200, z = 2, n = 1 }, { t = "bring", min = 3, n = 2 }, { t = "extract", z = 3, n = 2 }, { t = "bosses", n = 2 } } ) do leak( TR( EX.quest_text( g ) ) ) end
 	for c in pairs( EX.ORDERS.cats ) do leak( EX.order_text( { t = "bring", cat = c, n = 2 } ) ) end
 	for _, t in ipairs( { "vault", "cond", "loot" } ) do leak( TR( EX.order_text( { t = t, n = 2 } ) ) ) end
 	for _, z in ipairs( EX.COLLECTION ) do leak( TR( EX.prize_text( z ) ) ) end
 	for m in pairs( EX.HIDE.names ) do leak( ( EX.mat_name( m ) ) ) end
-	for _, n in ipairs( { 1, 2, 5, 21 } ) do log( "формы: " .. EX.plural( n, "ключ", "ключа", "ключей" ) .. ", " .. EX.plural( n, "вылазка", "вылазки", "вылазок" ) .. ", " .. TF( "{1} в могиле", EX.plural( n, "вещь ждёт", "вещи ждут", "вещей ждут" ) ) ) end
-	log( "подсказка: " .. EX.exit_hint( 0, 0 ) .. TF( ", глубина {1}", 2 ) )
+	for _, n in ipairs( { 1, 2, 5, 21 } ) do log( "forms: " .. EX.plural( n, "key|keys" ) .. ", " .. EX.plural( n, "raid|raids" ) .. ", " .. TF( "{1} in the grave", EX.plural( n, "item waits|items wait" ) ) ) end
+	log( "hint: " .. EX.exit_hint( 0, 0 ) .. TF( ", depth {1}", 2 ) )
 end )
 for _, n in ipairs( { "stash", "shop", "bench", "x_bp" } ) do page( n ) end
 add( 2, function() UI.reset_pages() end )
@@ -102,9 +99,9 @@ for _, n in ipairs( { "merge", "hide_alchemy", "hide_forge", "hide_scribe", "hid
 add( 5, function( p )
 	EX.S( "PANEL", "" ); TT.page = "hints"; local t = {}
 	for _, tag in ipairs( { "ex_base", "ex_hide" } ) do for _, e in ipairs( EntityGetWithTag( tag ) ) do local c = EntityGetFirstComponentIncludingDisabled( e, "InteractableComponent" ); if c then local s = ComponentGetValue2( c, "ui_text" ); leak( s ); t[#t+1] = s end end end
-	log( "подписи: " .. table.concat( t, "; " ) )
+	log( "labels: " .. table.concat( t, "; " ) )
 	EX.EVENT_CHANCE, EX.KEYS.site_chance = 100, 100; EX.EVENTS.list = { "trader" }; P().perks = { { id = "EX_COMPASS", left = 2 } }; EX.sync_perks( p )
-	log( "launch " .. tostring( EX.launch( p, 2 ) ) ) -- темнота, глубина 1, могила, торговец
+	log( "launch " .. tostring( EX.launch( p, 2 ) ) )
 end )
 add( 250, function() TT.page = "hud"; TT.look = true end ); add( 2, function() TT.look = false; log( "SHOT hud" ) end )
 add( 40, function() EX.S( "TIME", 340 ); EX.S( "KILLS", 14 ); local s = site( "trader" ); TT.pos = { s.x - 30, s.y - 14 } end )
@@ -116,10 +113,9 @@ add( 30, function( p ) TT.pos = nil; EX.S( "ALLY", 1 ); EX.extract( p ) end )
 add( 200, function() end ); page( "result" )
 add( 5, function( p ) EX.clear_report(); EX.S( "PANEL", "" ); P().report = { ok = false, zone = 2, depth = 1, cond = "dark", kills = 12, time = 400, buried = 3, back = 1, descents = 1, orders = 1 } end )
 page( "result", "death" )
--- смена языка на ходу
-add( 5, function() EX.clear_report(); TT.page = "switch"; EX.set_lang( SEG == "Lru" and "en" or "en" ); check( "сменён на английский", TR( "Сундук" ) == "Stash" and EX.lang == "en" ); EX.S( "PANEL", "stash" ) end )
-add( 40, function( p ) local ok; for _, e in ipairs( EntityGetWithTag( "ex_base" ) ) do local c = EntityGetFirstComponentIncludingDisabled( e, "InteractableComponent" ); if c and ComponentGetValue2( c, "name" ) == "stash" then ok = ComponentGetValue2( c, "ui_text" ) end end; check( "подпись сундука сменилась", ok == "[E] Stash", ok ); log( "SHOT switch" ) end )
-add( 40, function() EX.set_lang( "auto" ); check( "снова как в игре", EX.lang == EX.game_lang() ) end )
+add( 5, function() EX.clear_report(); TT.page = "switch"; TT.other = EX.lang == "en" and "ru" or "en"; EX.set_lang( TT.other ); check( "switched to another language", EX.lang == TT.other and ( TR( "Stash" ) == "Stash" ) == ( TT.other == "en" ) ); EX.S( "PANEL", "stash" ) end )
+add( 40, function( p ) local ok; for _, e in ipairs( EntityGetWithTag( "ex_base" ) ) do local c = EntityGetFirstComponentIncludingDisabled( e, "InteractableComponent" ); if c and ComponentGetValue2( c, "name" ) == "stash" then ok = ComponentGetValue2( c, "ui_text" ) end end; check( "stash label changed", ok == TR( "[E] Stash" ) and ( ok == "[E] Stash" ) == ( EX.lang == "en" ), ok ); log( "SHOT switch" ) end )
+add( 40, function() EX.set_lang( "auto" ); check( "again as in game", EX.lang == EX.game_lang() ) end )
 add( 10, function() log( "DONE" ) end )
 function TT_tick()
 	local p = EX.player(); if not p then return end

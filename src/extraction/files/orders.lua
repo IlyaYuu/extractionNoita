@@ -1,5 +1,3 @@
--- Доска заказов и условия вылазок. Заказ: { t, n, cat, gold | spell, done }
-
 local function tier() return math.max( 1, math.min( EX.profile().best, #EX.ZONES ) ) end
 
 local function new_order( skip )
@@ -28,7 +26,6 @@ local function fill()
 	end
 end
 
--- после каждой вылазки: новые условия зон и недостающие заказы
 function EX.refresh_board()
 	local p = EX.profile()
 	SetRandomSeed( ( GameGetFrameNum() + p.raids * 7919 ) % 100003, p.raids + 53 )
@@ -43,21 +40,21 @@ end
 local function plural_time( t ) return string.format( "%d:%02d", math.floor( t / 60 ), t % 60 ) end
 
 function EX.order_text( o )
-	if o.t == "bring" then return TF( "Принеси {1}: {2}", EX.ORDERS.cats[o.cat].name, o.n )
-	elseif o.t == "fast" then return TF( "Эвакуируйся быстрее чем за {1}", plural_time( o.n ) )
-	elseif o.t == "kills" then return TF( "Убей врагов за одну вылазку: {1}", o.n )
-	elseif o.t == "loot" then return TF( "Вынеси золота за раз: {1}", o.n )
-	elseif o.t == "vault" then return "Убей стража хранилища и вернись"
-	elseif o.t == "cond" then return "Вернись из вылазки с условием" end
+	if o.t == "bring" then return TF( "Bring {1}: {2}", EX.ORDERS.cats[o.cat].name, o.n )
+	elseif o.t == "fast" then return TF( "Extract in less than {1}", plural_time( o.n ) )
+	elseif o.t == "kills" then return TF( "Enemies killed in one raid: {1}", o.n )
+	elseif o.t == "loot" then return TF( "Gold carried out in one raid: {1}", o.n )
+	elseif o.t == "vault" then return "Kill the vault guard and return"
+	elseif o.t == "cond" then return "Return from a raid with a condition" end
 	return o.t
 end
 
 function EX.order_reward( o )
 	if o.spell then
 		local a = EX.action( o.spell )
-		return a and TF( "{1} (ур. {2})", GameTextGetTranslatedOrNot( a.name ), EX.spell_level( o.spell ) ) or "заклинание"
+		return a and TF( "{1} (lvl {2})", GameTextGetTranslatedOrNot( a.name ), EX.spell_level( o.spell ) ) or "spell"
 	end
-	return TF( "{1} золота", o.gold )
+	return TF( "{1} gold", o.gold )
 end
 
 local function fits( cat, id )
@@ -66,7 +63,6 @@ local function fits( cat, id )
 	return false
 end
 
--- какие заклинания заберёт заказ: самые дешёвые из подходящих
 function EX.order_items( player, o )
 	local r = {}
 	for _, s in ipairs( EX.spell_pool( player ) ) do
@@ -85,13 +81,13 @@ end
 function EX.claim_order( player, index )
 	local p = EX.profile()
 	local o = p.orders[index]
-	if not o or not EX.order_ready( player, o ) then return false, "Заказ ещё не выполнен" end
+	if not o or not EX.order_ready( player, o ) then return false, "The order isn't complete yet" end
 	local reward
 	if o.spell and EX.action( o.spell ) then reward = EX.new_card( o.spell ) end
 	if o.t == "bring" then for _, s in ipairs( EX.order_items( player, o ) ) do EX.pool_remove( player, s ) end end
 	table.remove( p.orders, index )
 	EX.event( "order" )
-	local text = TF( "Награда: {1}", EX.order_reward( o ) )
+	local text = TF( "Reward: {1}", EX.order_reward( o ) )
 	if reward then EX.grant( player, reward )
 	else
 		p.gold = EX.get_gold( player ) + ( o.gold or 200 )
@@ -112,7 +108,6 @@ function EX.replace_order( player, index )
 	return true
 end
 
--- вызывается при удачной эвакуации; возвращает число только что выполненных
 function EX.check_orders( r )
 	local n = 0
 	for _, o in ipairs( EX.profile().orders ) do

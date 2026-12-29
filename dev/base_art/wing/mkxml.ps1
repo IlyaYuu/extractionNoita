@@ -1,4 +1,3 @@
-# Writes hide_decor.xml and hide_mouse.xml from the wing picture (lantern tops follow the ceiling).
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $m = [Drawing.Bitmap]::new("$PSScriptRoot/wing.png")

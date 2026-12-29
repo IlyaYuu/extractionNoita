@@ -1,7 +1,5 @@
--- Сборка посоха на верстаке: заклинания переносятся между ячейками посоха, сумкой и сундуком
 local function item_comp( e ) return EntityGetFirstComponentIncludingDisabled( e, "ItemComponent" ) end
 
--- { cap, slots = { [0..cap-1] = { e, it } }, perms = { { e, it } }, n }
 function EX.wand_slots( w )
 	local ab = EntityGetFirstComponentIncludingDisabled( w, "AbilityComponent" )
 	local r, wait = { slots = {}, perms = {}, n = 0 }, {}
@@ -11,7 +9,6 @@ function EX.wand_slots( w )
 		elseif it then wait[#wait+1] = { e = c, it = it } end
 	end
 	r.cap = ComponentObjectGetValue2( ab, "gun_config", "deck_capacity" ) - #r.perms
-	-- у посохов из мира номера ячеек могут совпадать: такие карты занимают ближайшие свободные
 	local late = {}
 	for _, c in ipairs( wait ) do
 		local i = c.it.sx
@@ -33,7 +30,6 @@ local function drop_card( c ) EntityRemoveFromParent( c.e ); EntityKill( c.e ) e
 function EX.wand_fix( w ) fix_slots( EX.wand_slots( w ) ) end
 function EX.wand_drop( w, e ) EntityRemoveFromParent( e ); EntityKill( e ) end
 
--- карта возвращается в сундук, а если он полон - в сумку
 local function put_back( player, it )
 	local p = EX.profile()
 	it.sx, it.sy = 0, 0
@@ -56,14 +52,13 @@ function EX.wand_clear( player, w )
 		end
 	end
 	done( player )
-	return n > 0, n > 0 and TF( "Заклинания вынуты: {1}", n ) or "Вынимать нечего"
+	return n > 0, n > 0 and TF( "Spells taken out: {1}", n ) or "Nothing to take out"
 end
 
--- меняет местами содержимое ячеек, любая из них может быть пустой
 function EX.wand_swap( player, w, a, b )
 	local ws = EX.wand_slots( w )
 	local ca, cb = ws.slots[a], ws.slots[b]
-	if ( ca and ca.it.frozen ) or ( cb and cb.it.frozen ) then return false, "Это заклинание закреплено в посохе" end
+	if ( ca and ca.it.frozen ) or ( cb and cb.it.frozen ) then return false, "This spell is fixed in the wand" end
 	fix_slots( ws )
 	if ca then set_slot( ca, b ) end
 	if cb then set_slot( cb, a ) end
