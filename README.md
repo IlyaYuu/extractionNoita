@@ -50,6 +50,10 @@ You never lose your stash, the gold at your base, or the one item in your pocket
 
 ## Installation
 
+**The easy way (solo only):** subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865948722), then turn on **Extraction** in Noita's **Mods** menu and start a **New Game** in Extraction mode. Read the save warning below first.
+
+**By hand (needed for co-op):**
+
 1. Click the green **Code** button at the top of this page, choose **Download ZIP**, and unzip it.
 2. Copy the `extraction` folder from `src` into your Noita `mods` folder. On Steam, that's usually:
    ```
@@ -61,7 +65,7 @@ You never lose your stash, the gold at your base, or the one item in your pocket
 > [!WARNING]
 > Starting a new game replaces the run in your current save slot. Back up your saves first by copying this folder somewhere safe: `%USERPROFILE%\AppData\LocalLow\Nolla_Games_Noita`
 
-**Updating:** delete the old `extraction` folder from `mods` and copy in the new one. Your progress is saved separately, so you won't lose it.
+**Updating:** Workshop mods update on their own. If you installed by hand, delete the old `extraction` folder from `mods` and copy in the new one. Your progress is saved separately, so you won't lose it.
 
 ## Controls
 

@@ -1,0 +1,40 @@
+[h1]Extraction[/h1]
+[b]An extraction shooter mode for Noita.[/b] Gear up, drop in, grab every spell you can carry, and get out before the hunter finds you.
+
+[b]This mod is 100% AI-made. All of the code was made by AI.[/b]
+
+[h2]How it works[/h2]
+You start in a safe underground base, choose what to bring, and step through a portal. Whatever you carry out is yours to keep. Die down there, and your gear stays behind.
+[list]
+[*][b]Loot.[/b] Search for hidden caches, open locked ones with keys, and beat the guard to open the vault. Most wands break apart into loose spells.
+[*][b]Don't hang around.[/b] The alarm goes off after about five minutes. At around ten, a hunter comes for you.
+[*][b]Get out.[/b] Find an exit portal and survive next to it for 25 seconds.
+[*][b]Or push your luck.[/b] Take the portal deeper for better loot and tougher fights.
+[/list]
+If you die, your gear waits in a grave in that zone. Start a new game in Extraction mode and go back for it, but die again first and it's usually gone. Your stash, the gold at your base and the item in your pocket are always safe.
+
+[h2]Features[/h2]
+[list]
+[*]Six zones, from the Mines to a custom boss arena
+[*]Depth levels, zone conditions and random encounters
+[*]A workshop to upgrade wands, save blueprints and merge spells
+[*]A hideout to build up, with an alchemy lab, key forge and more
+[*]Temporary perks, including eight new ones
+[*]Quest lines, random orders and a spell collection
+[*]11 languages: English, Russian, German, French, Spanish, Italian, Portuguese, Polish, Chinese, Japanese and Korean
+[/list]
+
+[h2]How to play[/h2]
+[olist]
+[*]Subscribe, then turn on Extraction in Noita's Mods menu.
+[*]Start a New Game and pick Extraction. [b]This replaces the run in your current save slot.[/b]
+[*]Press B to open the base menu, E to interact and G to open your pocket.
+[/olist]
+
+[h2]Good to know[/h2]
+[list]
+[*]The Workshop version is for solo play. Noita doesn't allow Workshop mods while unsafe mods are on, and the co-op add-on needs them. For co-op, use the version on GitHub.
+[*]Mods that let you edit wands anywhere won't do that here, because wand building is limited to the base.
+[/list]
+
+Source code, co-op and bug reports: [url=https://github.com/IlyaYuu/extractionNoita]github.com/IlyaYuu/extractionNoita[/url]
