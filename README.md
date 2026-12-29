@@ -1,99 +1,129 @@
-# Extraction: a Noita mod
+<h1 align="center">Extraction</h1>
 
-**Extraction turns [Noita](https://noitagame.com/) into an extraction shooter.** Gear up at your base, raid a zone for spells, and get out alive. If you die, you lose what you took with you.
+<p align="center"><b>An extraction shooter mode for <a href="https://noitagame.com/">Noita</a>.</b><br>
+Gear up, drop in, grab every spell you can carry, and get out before the hunter finds you.</p>
 
-![The base: workbench, stash, spell cauldron, trader, order board and raid portal](docs/base.png)
+![Your base, with the raid portal on the right](docs/base.png)
 
 > [!NOTE]
-> **This mod was made entirely by AI.** AI wrote all the code, drew the art, and wrote the translations, the tests and this README. A human came up with the idea, chose the direction and playtested it.
+> **This mod is 100% AI-made.** All of the code, art, translations, tests and docs (including this page) were made by AI. The human side was the idea, the direction and the playtesting.
 
-## How a raid works
+## What is this?
 
-1. **Prepare.** Pick wands, spells and potions from your stash. Anything you leave at the base is safe.
-2. **Raid.** Choose a zone and search it for caches and the guarded vault. Most wands you find turn into loose spells, so spells are the main loot.
-3. **Watch the clock.** After about 5 minutes the alarm starts and enemies come in waves. After about 10 minutes a hunter comes for you.
-4. **Extract.** Reach an exit and hold out by the portal for 25 seconds. You can also descend deeper for better loot and harder enemies.
-5. **Spend.** Sell loot, upgrade wands, build up the hideout and go again.
+Extraction swaps Noita's one long descent for short, high-stakes raids. You start in a safe underground base, choose what to bring, and step through a portal. Whatever you carry out is yours to keep. Die down there, and your gear stays behind.
 
-![Holding out at the exit portal during a raid](docs/extraction.png)
+Intact wands are rare. Most of them break apart into loose spells, so you'll be hunting for spells and building your own wands back at base.
 
-**If you die**, the run ends and your gear stays in a grave in that zone. You can go back for it, but dying again normally erases it. The item in your pocket, your stash and the gold at the base are safe. An insured wand comes back without its spells. Start a new game in the Extraction mode to return to your base.
+## The raid
 
-## What's in the mod
+- **Loot.** Search for hidden caches, crack locked ones with keys, and take down the guard to open the vault.
+- **Don't hang around.** The alarm goes off after about five minutes and enemies start coming in waves. At around ten, a hunter joins them.
+- **Get out.** Find an exit portal and survive next to it for 25 seconds while enemies close in.
+- **Or push your luck.** Instead of leaving, take the portal deeper for better loot and tougher fights.
 
-- **6 zones**, from the Mines to a boss arena, with up to 5 depth levels
-- **Raid conditions** such as Darkness, Horde and Gold vein: more risk, better rewards
-- **Raid events:** a wandering trader, a wounded survivor to carry out, meteorites and locked caches
-- **A workshop** to upgrade wands, save wand blueprints and merge three spells into one of a higher level
-- **A hideout** with 6 buildings: alchemy laboratory, key forge, scriptorium, scout post, mine and portal anchor
-- **Temporary perks** that last 3 raids, including 8 made for this mod
-- **Quest chains** from 4 characters, plus random orders and a spell collection
-- **Co-op** through a separate add-on
-- **11 languages:** English, Russian, German, French, Spanish, Italian, Portuguese, Polish, Chinese, Japanese and Korean
+![Holding the exit while the timer runs down](docs/extraction.png)
 
-![The hideout: scout post, scriptorium, key forge and alchemy laboratory](docs/hideout.png)
+### When you die
 
-| Gear and stash | Choosing a raid |
-|---|---|
-| ![Gear screen with wands, spells and stash](docs/gear.png) | ![Raid screen with zones, depth and conditions](docs/raid_select.png) |
+Your run ends, and your gear is left in a grave in the zone where you fell. Start a new game in Extraction mode and you can go back for it, but die again first and it's usually gone for good.
 
-## Install
+You never lose your stash, the gold at your base, or the one item in your pocket. You can also insure a wand before a raid: the wand comes home without you, but its spells don't.
 
-1. On this page, click **Code → Download ZIP** and unpack it.
-2. Close Noita. Back up your saves: copy the folder `%USERPROFILE%\AppData\LocalLow\Nolla_Games_Noita` somewhere safe.
-3. Copy the folder `src/extraction` into Noita's `mods` folder, usually `C:\Program Files (x86)\Steam\steamapps\common\Noita\mods`. Don't rename it.
-4. Start Noita, open **Mods** and enable **Extraction**.
-5. Start a **New Game** and choose the **Extraction** mode. This replaces the current run in that save slot.
+## Features
 
-To update, delete the old `mods/extraction` folder and copy the new one. Your stash and progress are stored separately, so they stay.
+- **Six zones**, from the Mines to a custom boss arena. Beat a zone's guard and make it out to unlock the next one.
+- **Depth levels** that raise both the danger and the rewards, up to depth 5. Beat the boss to unlock the next one.
+- **Zone conditions** that change the rules, like *Darkness* (you can barely see, but there are twice as many spells).
+- **Random encounters:** a wandering trader, falling meteorites, or a wounded survivor you can carry to safety.
+- **A workshop** for upgrading wands, saving builds as blueprints, and merging spare spells into better ones.
+- **A hideout to build up**, with an alchemy lab, key forge, scriptorium, scout post, mine and portal anchor.
+- **Temporary perks** that last three raids, including eight new ones.
+- **Quest lines** from four characters, plus random orders and a spell collection to fill.
+- **Co-op** through an optional add-on.
+- **11 languages:** English, Russian, German, French, Spanish, Italian, Portuguese, Polish, Chinese, Japanese and Korean.
+
+![Part of the hideout](docs/hideout.png)
+
+| Your gear and stash | Picking a raid |
+|:---:|:---:|
+| ![Gear screen](docs/gear.png) | ![Raid screen](docs/raid_select.png) |
+
+## Installation
+
+1. Click the green **Code** button at the top of this page, choose **Download ZIP**, and unzip it.
+2. Copy the `extraction` folder from `src` into your Noita `mods` folder. On Steam, that's usually:
+   ```
+   C:\Program Files (x86)\Steam\steamapps\common\Noita\mods
+   ```
+3. Launch Noita, open **Mods**, and turn on **Extraction**.
+4. Start a **New Game** and pick **Extraction**.
+
+> [!WARNING]
+> Starting a new game replaces the run in your current save slot. Back up your saves first by copying this folder somewhere safe: `%USERPROFILE%\AppData\LocalLow\Nolla_Games_Noita`
+
+**Updating:** delete the old `extraction` folder from `mods` and copy in the new one. Your progress is saved separately, so you won't lose it.
 
 ## Controls
 
-| Key | Action |
-|---|---|
+| Input | What it does |
+|:---:|---|
 | `B` | Open the base menu |
-| `E` | Use what you're standing next to, or close a menu |
-| `G` | Open the pocket (one item that survives death) |
-| `1`–`7` | Switch menu sections |
-| Left mouse | Drag items |
-| Right mouse | Quick move |
-| `Shift` | Move the whole stack |
+| `E` | Interact, or close the menu |
+| `G` | Open your pocket |
+| `1` to `7` | Switch tabs in the base menu |
+| Drag | Move items around |
+| Right-click | Quick move |
+| `Shift` + click | Move a whole stack |
 
-You can change the language with the button at the bottom of the base menu.
+## Co-op
 
-## Co-op (experimental)
+> [!IMPORTANT]
+> Co-op is experimental. It has mostly been tested with two copies of the game on a single PC and simulated lag. It hasn't been tried between two separate PCs or through Steam lobbies yet.
 
-Every player needs the same version of:
+Co-op runs on [Quant's Entangled Worlds](https://github.com/IntQuant/noita_entangled_worlds/releases) (tested with version 1.6.8). Everyone needs Entangled Worlds and the same version of this mod.
 
-- `src/extraction`
-- `src_online/extraction_online`
-- [Quant's Entangled Worlds](https://github.com/IntQuant/noita_entangled_worlds/releases) (tested with 1.6.8)
+1. Copy `src/extraction` **and** `src_online/extraction_online` into your `mods` folder.
+2. Start the Entangled Worlds app. The host creates a lobby with **Local health** selected and shares the code with everyone else.
+3. In Noita's **Mods** menu, turn on **Extraction**, **Extraction Online** and **Quant's Entangled Worlds**. You'll need to allow unsafe mods.
+4. Everyone starts a new game in Extraction mode.
 
-To play:
+**Good to know:**
 
-1. Copy both Extraction folders into `mods`.
-2. Everyone starts the Entangled Worlds proxy. The host creates a lobby and shares the code.
-3. Enable all three mods. Entangled Worlds needs unsafe mods to be allowed.
-4. Everyone starts a new game in the Extraction mode.
+- Anyone can start a raid. The others get an invite: `Y` to join, `N` to stay behind. If you stay, you get one chance to catch up through the portal.
+- The world, exits and caches are shared, so you decide who takes what. Gold and keys are picked up separately by each player.
+- Everyone has their own stash, perks, quests and hideout.
+- If you die, you go back to base and sit out the rest of that raid. The run continues for everyone else.
+- Going deeper takes the whole team: everyone has to be at the portal and agree.
+- Co-op has its own save, which starts as a copy of your solo progress. Your solo save is never touched.
 
-You share the world and its caches, but each player has their own gold, stash, quests and hideout. Co-op progress is separate from solo: it starts as a copy, and your solo progress isn't changed.
+## FAQ
 
-**So far co-op has mostly been tested with two copies of the game on one PC**, with simulated lag. Play over the internet between two PCs and through Steam lobbies hasn't been tested. There is a [detailed co-op guide in Russian](ONLINE.md).
+**Can I play without the co-op add-on?**
+Yes. `extraction` is the complete solo mod and doesn't need anything else.
 
-## For developers
+**Can I start over?**
+Yes. Open the base menu, go to **Growth → Permanent upgrades**, and choose **Start everything over**. Your old progress is set aside, and you can bring it back from the same place.
 
-| Folder | What's inside |
+**Does it work with other mods?**
+In solo, it has been tested with Goki's Things and Get a perk. Perks from Goki's Things can even show up for sale. Mods that let you edit wands anywhere won't do that here, because wand building is limited to the base. Other mods haven't been tested in co-op.
+
+**How do I change the language?**
+The mod follows your game's language. To pick another, click the language code at the bottom of the base menu.
+
+## Contributing
+
+Bug reports and pull requests are welcome. If something breaks, [open an issue](https://github.com/IlyaYuu/extractionNoita/issues) and include what you were doing and which other mods you had on.
+
+| Path | What's there |
 |---|---|
-| `src/extraction` | The mod itself. Balance settings are in [`files/config.lua`](src/extraction/files/config.lua) |
-| `src_online/extraction_online` | The co-op add-on. It patches the main mod in memory and changes no files |
-| `dev` | Automated tests, art generators and a translation checker. Start with [`dev/TESTING.md`](dev/TESTING.md) |
+| [`src/extraction`](src/extraction) | The mod. All the balance numbers are in [`files/config.lua`](src/extraction/files/config.lua) |
+| [`src_online/extraction_online`](src_online/extraction_online) | The co-op add-on |
+| [`dev`](dev) | Tests, art generators and translation tools. Start with [`TESTING.md`](dev/TESTING.md) |
 
-Code comments and some of the developer notes are in Russian. Russian text is also the key for every translation. After changing any text, run `perl dev/lang/keys.pl check`.
-
-Found a bug? [Open an issue](https://github.com/IlyaYuu/extractionNoita/issues) and say what you were doing and which other mods were on.
+Heads up: the code comments are in Russian, and the Russian text in the code doubles as the translation keys.
 
 ## License
 
-[MIT](LICENSE): you can use, change and share this mod, as long as you keep the license text.
+Released under the [MIT License](LICENSE). Use it, change it, share it.
 
-This is an unofficial fan mod. Noita belongs to Nolla Games and isn't covered by this license. You need your own copy of the game.
+This is an unofficial fan project and isn't affiliated with Nolla Games. You'll need your own copy of Noita to play.
