@@ -6,7 +6,7 @@ Gear up, drop in, grab every spell you can carry, and get out before the hunter 
 ![Your base, with the raid portal on the right](docs/base.png)
 
 > [!NOTE]
-> **This mod is 100% AI-made.** All of the code, art, translations, tests and docs (including this page) were made by AI. The human side was the idea, the direction and the playtesting.
+> **This mod is 100% AI-made.** All of the code was made by AI.
 
 ## What is this?
 
