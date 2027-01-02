@@ -7,6 +7,7 @@ local function controls( player ) return EntityGetFirstComponentIncludingDisable
 local BUTTONS = { "Fire", "Fire2", "Action", "Throw", "Interact", "Left", "Right", "Up", "Down", "Jump", "Run", "Fly", "Dig", "ChangeItemR", "ChangeItemL", "Inventory", "HolsterItem", "DropItem", "Kick", "Eat", "LeftClick", "RightClick" }
 local release = false
 function EX.hold_input()
+	if EX.state() == "travel" then release = true end
 	if not locked and not release then return end
 	local player = EX.player()
 	local c = player and controls( player )
@@ -256,6 +257,7 @@ end
 
 local BLINK = { 1, 0.62, 0.52 }
 local function threat( R, t )
+	if EX.boss_beaten() then return 1, C.good, "Boss defeated" end
 	if t < R.danger_after then return t / R.danger_after, C.good, TF( "alarm in {1}", UI.mmss( R.danger_after - t ) ) end
 	if t < R.hunter_after then return ( t - R.danger_after ) / ( R.hunter_after - R.danger_after ), C.orange, TF( "alarm! hunter in {1}", UI.mmss( R.hunter_after - t ) ) end
 	return 1, GameGetFrameNum() % 60 < 30 and C.bad or BLINK, "the hunter is after you"

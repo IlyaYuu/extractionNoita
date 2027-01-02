@@ -4,6 +4,8 @@ Paths like `dev/...` are relative to the `Extraction` folder.
 
 Runner for every test: `dev/online/run.sh` (see `dev/online/README.md`), segments are given as `ROLES="D H"`. Item loss (disabled mod, floor of the base, pocket, insurance, grave, death): `dev/autotest17.lua`, segments L and G; it fails on the version of 2026-12-26.
 
+Arrival, waves and the end of the boss fight: `dev/autotest18.lua`. Segments A (very fast click), B, C (button held): controls and health after launch, descent and extraction; S1-S5: dangers at the landing point of each zone; W1-W5: distance and number of wave enemies; X: no enemies after the boss. `BiomeMapLoad_KeepPlayer` makes a NEW player entity from a copy taken at the moment of the call and removes the old one on the next frame: anything set on the old entity after the call is lost.
+
 Test the mod only in a copy of the game started with `-always_store_userdata_in_workdir -gamemode 0`. Never pick a game mode through the in-game New Game menu there: Noita relaunches itself WITHOUT that flag and uses the real save slot 0.
 
 **Why:** on 2026-12-22 this happened and 4 map chunks of the user's own run were re-saved. Computer-use `open_application` on the exe drops the flag too.

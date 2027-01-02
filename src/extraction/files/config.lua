@@ -21,6 +21,8 @@ EX.RAID = {
 	hunter_after = 600,
 	hunter_every = 180,
 	max_enemies_near = 14,
+	wave_near = 220, wave_far = 320,
+	safe_start = 320,
 }
 
 EX.ANCHOR = 2

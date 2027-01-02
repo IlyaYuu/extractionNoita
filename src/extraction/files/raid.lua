@@ -146,7 +146,6 @@ function EX.launch( player, index )
 	S( "KILLS", 0 )
 	EX.reset_descent()
 	enter_level( index, math.min( p.depth, p.depth_max ), function() return p.conds and p.conds[index] or "" end )
-	set_health( player, true )
 	return true
 end
 
@@ -204,25 +203,41 @@ function EX.extract( player )
 end
 
 local function spawn_wave( z, cx, cy, count )
-	if #EntityGetInRadiusWithTag( cx, cy, 450, "enemy" ) >= EX.RAID.max_enemies_near then return 0 end
-	local n = 0
+	local n, R = 0, EX.RAID
+	if #EntityGetInRadiusWithTag( cx, cy, 450, "enemy" ) >= R.max_enemies_near then return 0 end
 	for i = 1, count do
-		local side = Random( 0, 1 ) == 0 and -1 or 1
-		local x, y = FindFreePositionForBody( cx + side * Random( 130, 230 ), cy - Random( 0, 60 ), 0, 0, 8 )
-		if x and dist( x, y, cx, cy ) > 70 then
-			EntityLoad( z.enemies[Random( 1, #z.enemies )], x, y )
-			n = n + 1
+		for _ = 1, 8 do
+			local side = Random( 0, 1 ) == 0 and -1 or 1
+			local x, y = FindFreePositionForBody( cx + side * Random( R.wave_near + 10, R.wave_far ), cy - Random( -40, 80 ), 0, 0, 8 )
+			if x and dist( x, y, cx, cy ) >= R.wave_near then
+				EntityLoad( z.enemies[Random( 1, #z.enemies )], x, y )
+				n = n + 1
+				break
+			end
 		end
 	end
 	return n
 end
 EX.spawn_wave = spawn_wave
 
+function EX.boss_beaten() return EX.zone().arena ~= nil and G( "BOSS" ) ~= "" end
+
+local function clear_start( player, x, y )
+	for _, e in ipairs( EntityGetInRadius( x, y, EX.RAID.safe_start ) ) do
+		local bomb = EntityGetFirstComponentIncludingDisabled( e, "ExplodeOnDamageComponent" )
+		if e ~= player and EntityGetRootEntity( e ) == e and ( bomb or EntityHasTag( e, "enemy" ) ) and ( not EX.net_own or EX.net_own( e ) ) then
+			if bomb then EntityRemoveComponent( e, bomb ) end
+			EntityKill( e )
+		end
+	end
+end
+
 local function tick_travel( player )
 	local x, y = N( "TX" ), N( "TY" )
 	hold( player, x, y )
 	local wait = N( "WAIT" ) + 1
 	S( "WAIT", wait )
+	if wait % 10 == 0 and G( "NEXT" ) == "raid" and not EX.zone().arena then clear_start( player, x, y ) end
 	S( "OKAY", DoesWorldExistAt( x - 100, y - 70, x + 100, y + 20 ) and N( "OKAY" ) + 1 or 0 )
 	if ( N( "OKAY" ) >= 30 and wait > 60 ) or wait > 1200 then
 		local nxt = G( "NEXT" )
@@ -230,7 +245,7 @@ local function tick_travel( player )
 		if nxt == "raid" then
 			local c = EX.cond()
 			local d, down = EX.depth(), EX.descents()
-			if G( "HEAL" ) == "1" then EX.arrive_heal( player ) end
+			if G( "HEAL" ) == "1" then EX.arrive_heal( player ) else set_health( player, true ) end
 			GamePrintImportant( TR( EX.zone().name ) .. ( d > 0 and TF( ", depth {1}", d ) or "" ) .. ( down > 0 and TF( ", descent {1}", down ) or "" ) .. ( c.name and " - " .. TR( c.name ) or "" ),
 				EX.zone().arena and "Defeat the master and get to the portal" or c.desc or EX.exit_hint( x, y ) )
 			if c.desc and not EX.zone().arena then GamePrint( EX.exit_hint( x, y ) ) end
@@ -339,30 +354,32 @@ local function tick_raid( player )
 	local t = N( "TIME" ) + 1
 	S( "TIME", t )
 	SetRandomSeed( px + t, py + GameGetFrameNum() )
+	if t <= 3 and not z.arena then clear_start( player, N( "TX" ), N( "TY" ) ) end
 	tick_sites( z, px, py )
 	EX.tick_events_slow( player, z, t )
 
 	local inside = EX.inside_exit( px, py )
-	local pr = N( "PROGRESS" )
+	local pr, calm = N( "PROGRESS" ), EX.boss_beaten()
 	if inside then
 		if pr == 0 then GamePrintImportant( "Extraction started", TF( "Hold out for {1} seconds by the portal", R.extract_time ) ) end
 		pr = pr + 1
-		if pr % R.extract_wave_every == 2 and pr < R.extract_time - 3 then spawn_wave( z, inside.x, inside.y - 20, z.wave ) end
+		if pr % R.extract_wave_every == 2 and pr < R.extract_time - 3 and not calm then spawn_wave( z, inside.x, inside.y - 20, z.wave ) end
 		if pr >= R.extract_time then return EX.extract( player ) end
 	else
 		pr = math.max( 0, pr - 2 )
 	end
 	S( "PROGRESS", pr )
+	if calm then return end
 
 	if t == R.danger_after - R.danger_warn and t >= R.danger_warn then GamePrintImportant( TF( "Alarm in {1} seconds", R.danger_warn ), EX.exit_hint( px, py ) ) end
 	if t >= R.danger_after and ( t - R.danger_after ) % R.danger_every == 0 then
 		local w = N( "WAVES" ) + 1
 		S( "WAVES", w )
 		if w == 1 then GamePrintImportant( "You have been noticed", TF( "It will only get worse. {1}", EX.exit_hint( px, py ) ) ) end
-		spawn_wave( z, px, py, z.wave + math.floor( w / 2 ) )
+		if not inside then spawn_wave( z, px, py, z.wave + math.floor( w / 2 ) ) end
 	end
 	if t >= R.hunter_after and ( t - R.hunter_after ) % R.hunter_every == 0 then
-		local x, y = FindFreePositionForBody( px + ( Random( 0, 1 ) * 2 - 1 ) * 180, py - 40, 0, 0, 10 )
+		local x, y = FindFreePositionForBody( px + ( Random( 0, 1 ) * 2 - 1 ) * R.wave_far, py - 40, 0, 0, 10 )
 		EntityLoad( EX.HUNTER, x or px, y or py - 100 )
 		GamePrintImportant( "The hunter is on your trail", TF( "Run to the portal. {1}", EX.exit_hint( px, py ) ) )
 	end
